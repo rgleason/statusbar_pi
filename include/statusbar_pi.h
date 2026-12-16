@@ -28,6 +28,8 @@
 #define _STATUSBARPI_H_
 
 #include <wx/wx.h>
+#include <wx/stopwatch.h>
+#include <wx/timer.h>
 
 #include "version.h"
 
@@ -59,7 +61,7 @@ StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &_statusbar_pi )
     : StatusbarPrefsDialogBase( parent ),
         m_statusbar_pi(_statusbar_pi)
         { }
-    void Refresh() { SaveConfig(); RequestRefresh(GetOCPNCanvasWindow()); }
+    void Refresh();
     virtual void Refresh( wxColourPickerEvent& event ) { Refresh(); }
     virtual void Refresh( wxScrollEvent& event ) { Refresh(); }
     virtual void Refresh( wxCommandEvent& event ) { Refresh(); }
@@ -86,6 +88,7 @@ class statusbar_pi : public wxEvtHandler, public opencpn_plugin_118
 {
 public:
     statusbar_pi( void *ppimgr );
+    ~statusbar_pi();
 
 //  The required PlugIn Methods
     int Init( void );
@@ -114,6 +117,9 @@ public:
     void ShowPreferencesDialog( wxWindow* parent );
     void SetColorScheme(PI_ColorScheme cs);
 
+    // redraw every chart canvas
+    void RefreshCanvases();
+
     StatusbarConfig m_config;
 
 private:
@@ -126,8 +132,9 @@ private:
 
     void OnRefreshTimer( wxTimerEvent & );
 
-    wxDateTime m_LastRefreshTime;
-    wxTimer m_TimeRefreshTimer, m_DateRefreshTimer;
+    wxStopWatch m_LastRefresh;      // time since the last render
+    bool m_bRendered;
+    wxTimer m_TimeRefreshTimer, m_DateRefreshTimer, m_CursorRefreshTimer;
 
     StatusbarPrefsDialog *m_PreferencesDialog;
 

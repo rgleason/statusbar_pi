@@ -7,6 +7,16 @@
 
 #include "StatusbarUI.h"
 
+// Sizes are given for 96 DPI; scale them to the display of the window.
+template <typename T> static T StatusbarFromDIP( const wxWindow *w, const T &size )
+{
+#if wxCHECK_VERSION(3,1,0) && !defined(__OCPN__ANDROID__)
+	return w->FromDIP( size );
+#else
+	return size;
+#endif
+}
+
 ///////////////////////////////////////////////////////////////////////////
 
 StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxDialog( parent, id, title, pos, size, style )
@@ -15,6 +25,8 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 
 	wxFlexGridSizer* fgSizer7;
 	fgSizer7 = new wxFlexGridSizer( 0, 1, 0, 0 );
+	fgSizer7->AddGrowableCol( 0 );
+	fgSizer7->AddGrowableRow( 3 );
 	fgSizer7->SetFlexibleDirection( wxBOTH );
 	fgSizer7->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
@@ -23,6 +35,7 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 
 	wxFlexGridSizer* fgSizer61;
 	fgSizer61 = new wxFlexGridSizer( 0, 1, 0, 0 );
+	fgSizer61->AddGrowableCol( 0 );
 	fgSizer61->SetFlexibleDirection( wxBOTH );
 	fgSizer61->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
@@ -36,7 +49,11 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 	fgSizer6->Add( m_staticText15, 0, wxALL, 5 );
 
 	m_colourPicker = new wxColourPickerCtrl( sbSizer1->GetStaticBox(), wxID_ANY, wxColour( 50, 0, 103 ), wxDefaultPosition, wxDefaultSize, wxCLRP_DEFAULT_STYLE );
+#ifdef __OCPN__ANDROID__
 	m_colourPicker->SetMaxSize( wxSize( 40,20 ) );
+#else
+	m_colourPicker->SetMinSize( StatusbarFromDIP( this, wxSize( 76,24 ) ) );
+#endif
 
 	fgSizer6->Add( m_colourPicker, 0, wxALL, 5 );
 
@@ -45,7 +62,7 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 	fgSizer6->Add( m_staticText18, 0, wxALL, 5 );
 
 	m_sTransparency = new wxSlider( sbSizer1->GetStaticBox(), wxID_ANY, 64, 0, 255, wxDefaultPosition, wxDefaultSize, wxSL_HORIZONTAL );
-	m_sTransparency->SetMinSize( wxSize( 60,-1 ) );
+	m_sTransparency->SetMinSize( StatusbarFromDIP( this, wxSize( 120,-1 ) ) );
 
 	fgSizer6->Add( m_sTransparency, 0, wxALL|wxEXPAND, 5 );
 
@@ -54,7 +71,11 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 	fgSizer6->Add( m_staticText7, 0, wxALL, 5 );
 
 	m_colourPickerBG = new wxColourPickerCtrl( sbSizer1->GetStaticBox(), wxID_ANY, wxColour( 56, 228, 28 ), wxDefaultPosition, wxDefaultSize, wxCLRP_DEFAULT_STYLE );
+#ifdef __OCPN__ANDROID__
 	m_colourPickerBG->SetMaxSize( wxSize( 40,20 ) );
+#else
+	m_colourPickerBG->SetMinSize( StatusbarFromDIP( this, wxSize( 76,24 ) ) );
+#endif
 
 	fgSizer6->Add( m_colourPickerBG, 0, wxALL, 5 );
 
@@ -114,10 +135,13 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 	fgSizer7->Add( fgSizer3, 1, wxEXPAND, 5 );
 
 	m_staticText17 = new wxStaticText( this, wxID_ANY, _("Display String"), wxDefaultPosition, wxDefaultSize, 0 );
-	m_staticText17->Wrap( 500 );
+	m_staticText17->Wrap( -1 );
 	fgSizer7->Add( m_staticText17, 0, wxALL, 5 );
 
-	m_tDisplayString = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+	m_tDisplayString = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE );
+#ifndef __OCPN__ANDROID__
+	m_tDisplayString->SetMinSize( wxSize( StatusbarFromDIP( this, 420 ), 4 * m_tDisplayString->GetCharHeight() ) );
+#endif
 	fgSizer7->Add( m_tDisplayString, 0, wxALL|wxEXPAND, 5 );
 
 	wxFlexGridSizer* fgSizer4;
@@ -144,6 +168,9 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID
 	this->Layout();
 
 	fgSizer7->Fit( this );
+#ifndef __OCPN__ANDROID__
+	fgSizer7->SetSizeHints( this );
+#endif
 
 	this->Centre( wxBOTH );
 

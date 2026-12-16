@@ -34,9 +34,9 @@
 #include "statusbar_pi.h"
 #include "icons.h"
 
-# if !defined(NAN)
-# define NAN std::numeric_limits<double>::quiet_NaN ()
-# endif
+#include <cmath>
+#include <limits>
+#include <vector>
 
 #ifdef USE_ANDROID_GLES2
 #include "qdebug.h"
@@ -72,7 +72,14 @@ void StatusbarPrefsDialog::LoadConfig()
     m_sXPosition->SetValue(c.XPosition);
     m_sYPosition->SetValue(c.YPosition);
 
-    m_tDisplayString->SetValue(c.DisplayString);
+    // ChangeValue: no event, or the half loaded dialog would be saved
+    m_tDisplayString->ChangeValue(c.DisplayString);
+}
+
+void StatusbarPrefsDialog::Refresh()
+{
+    SaveConfig();
+    m_statusbar_pi.RefreshCanvases();
 }
 
 void StatusbarPrefsDialog::SaveConfig()
@@ -105,8 +112,25 @@ void StatusbarPrefsDialog::SaveConfig()
 //-----------------------------------------------------------------------------
 
 statusbar_pi::statusbar_pi(void *ppimgr)
-    :opencpn_plugin_118(ppimgr)
+    :opencpn_plugin_118(ppimgr),
+     m_bRendered(false),
+     m_PreferencesDialog(NULL),
+     m_cursor_lat(NAN), m_cursor_lon(NAN),
+     m_ColorScheme(PI_GLOBAL_COLOR_SCHEME_RGB)
 {
+    // nothing is known until the first fix arrives
+    lastfix.Lat = lastfix.Lon = lastfix.Cog = lastfix.Sog = NAN;
+    lastfix.Var = lastfix.Hdm = lastfix.Hdt = NAN;
+    lastfix.FixTime = 0;
+    lastfix.nSats = 0;
+
+    m_TimeRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
+                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
+    m_DateRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
+                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
+    m_CursorRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
+                                 ( statusbar_pi::OnRefreshTimer ), NULL, this);
+
     // Create the PlugIn icons
     initialize_images();
 
@@ -136,6 +160,13 @@ statusbar_pi::statusbar_pi(void *ppimgr)
 
 }
 
+statusbar_pi::~statusbar_pi()
+{
+    m_TimeRefreshTimer.Stop();
+    m_DateRefreshTimer.Stop();
+    m_CursorRefreshTimer.Stop();
+}
+
 int statusbar_pi::Init(void)
 {
     AddLocaleCatalog( _T("opencpn-statusbar_pi") );
@@ -143,15 +174,6 @@ int statusbar_pi::Init(void)
     // This is bugged, need to fix in core program so we know the scheme at start
     m_ColorScheme = PI_GLOBAL_COLOR_SCHEME_RGB;
     LoadConfig();
-
-    m_TimeRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
-                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
-    m_DateRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
-                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
-
-    m_PreferencesDialog = NULL;
-    m_cursor_lat = m_cursor_lon = 0;
-
 
     return (WANTS_OVERLAY_CALLBACK    |
             WANTS_OPENGL_OVERLAY_CALLBACK    |
@@ -165,9 +187,13 @@ int statusbar_pi::Init(void)
 
 bool statusbar_pi::DeInit(void)
 {
+    m_TimeRefreshTimer.Stop();
+    m_DateRefreshTimer.Stop();
+    m_CursorRefreshTimer.Stop();
+
     SaveConfig();
-	delete m_PreferencesDialog;
-    m_PreferencesDialog = NULL;
+    if(m_PreferencesDialog && m_PreferencesDialog->IsModal())
+        m_PreferencesDialog->EndModal(wxID_CANCEL);
     return true;
 }
 
@@ -239,7 +265,7 @@ void StatusbarPrefsDialog::OnFont( wxCommandEvent& event )
     StatusbarConfig &c = m_statusbar_pi.m_config;
     wxFontData init_font_data;
     init_font_data.SetInitialFont(c.font);
-    wxFontDialog dlg(GetParent(), init_font_data);
+    wxFontDialog dlg(this, init_font_data);
     dlg.Centre();
     if (dlg.ShowModal() != wxID_CANCEL) {
         wxFontData font_data = dlg.GetFontData();
@@ -266,13 +292,13 @@ void StatusbarPrefsDialog::OnBuiltinString( wxCommandEvent& event )
 
 void StatusbarPrefsDialog::OnDisplayStringInfo( wxCommandEvent& event )
 {
-    wxMessageDialog dlg( GetOCPNCanvasWindow(), _("\
+    wxMessageDialog dlg( this, _("\
 Display String can include formats eg: \"%03.0E\" gives ship longitude \
 the format specifier 03.0 gives how many places to round to, and to use leading 0's etc..\n\
 The following are formats:\n\
 %A ship lat degrees    %B ship lat minutes   %C ship lat seconds  %D ship N/S\n\
 %E ship lon degrees    %F ship lon minutes   %G ship lon seconds  %H ship E/W\n\
-%I ship sog            %J ship cog           %K ship heading      %L ship heading rate\n\
+%I ship sog            %J ship cog           %K ship heading true %L ship heading magnetic\n\
 %O cursor lat degrees    %P cursor lat minutes   %Q cursor lat seconds   %R cursor N/S\n\
 %S cursor lon degrees    %T cursor lon minutes   %U cursor lon seconds   %V cursor E/W\n\
 %W from ship bearing to cursor\n\
@@ -289,186 +315,249 @@ void StatusbarPrefsDialog::OnAboutAuthor( wxCommandEvent& event )
     wxLaunchDefaultBrowser(_T(ABOUT_AUTHOR_URL));
 }
 
-double Minutes(double degrees)
+// One piece of the display string: plain text, or a %<width>.<decimals><code>
+struct DisplayItem
 {
-    return 60*fabs(degrees - trunc(degrees));
+    DisplayItem() : code(0), zero(false), width(0), decimals(0) {}
+
+    wxString text;
+    char code;              // 0 for plain text
+    bool zero;              // pad with zeros
+    int width, decimals;    // width of the part before the decimal point
+};
+
+static bool IsDigit(const wxString &s, size_t i)
+{
+    return i < s.length() && s[i] >= '0' && s[i] <= '9';
 }
 
-double Seconds(double degrees)
+static int ReadNumber(const wxString &s, size_t &i, int max)
 {
-    double minutes = Minutes(degrees);
-    return 60*fabs(minutes - trunc(minutes));
+    int value = 0;
+    for(; IsDigit(s, i); i++)
+        value = wxMin(value * 10 + (int)(s[i].GetValue() - '0'), max);
+    return value;
+}
+
+static std::vector<DisplayItem> ParseDisplayString(const wxString &s)
+{
+    std::vector<DisplayItem> items;
+    DisplayItem plain;
+
+    for(size_t i = 0; i < s.length(); i++) {
+        if(s[i] == '\\') {
+            if(++i >= s.length()) break;
+            if(s[i] == '\\')
+                plain.text += '\\';
+            else if(s[i] == 'n')
+                plain.text += '\n';
+        } else if(s[i] == '%') {
+            DisplayItem item;
+            i++;
+            item.zero = IsDigit(s, i) && s[i] == '0';
+            item.width = ReadNumber(s, i, 20);
+            if(i < s.length() && s[i] == '.') {
+                i++;
+                item.decimals = ReadNumber(s, i, 9);
+            }
+            // the user may still be typing this one
+            if(i >= s.length()) break;
+
+            wxUniChar::value_type code = s[i].GetValue();
+            if(code >= 128) continue;
+            item.code = (char)code;
+
+            items.push_back(plain);
+            plain.text.clear();
+            items.push_back(item);
+        } else
+            plain.text += s[i];
+    }
+    items.push_back(plain);
+    return items;
+}
+
+// Format a value, rounded to the decimals asked for
+static wxString FormatValue(const DisplayItem &item, double value, bool bearing = false)
+{
+    if(!std::isfinite(value))
+        return "--";
+
+    double scale = pow(10., item.decimals);
+    value = floor(fabs(value) * scale + .5) / scale * (value < 0 ? -1 : 1);
+    if(bearing && value >= 360)
+        value -= 360;
+    if(value == 0)
+        value = 0;      // no "-0"
+
+    int width = item.width;
+    if(width && item.decimals)
+        width += 1 + item.decimals;
+    return wxString::Format(item.zero ? "%0*.*f" : "%*.*f", width, item.decimals, value);
+}
+
+// Splits a latitude or longitude in degrees, minutes and seconds. The whole
+// position is rounded to the last digit that is displayed, so that the minutes
+// and seconds never show 60.
+class PositionParts
+{
+public:
+    PositionParts(double value, const std::vector<DisplayItem> &items, char firstcode)
+        : degrees(NAN), minutes(NAN), seconds(NAN)
+    {
+        if(!std::isfinite(value) || fabs(value) > 1000)
+            return;
+
+        int mindecimals = -1, secdecimals = -1;
+        for(size_t i = 0; i < items.size(); i++) {
+            if(items[i].code == firstcode + 1)
+                mindecimals = wxMax(mindecimals, items[i].decimals);
+            else if(items[i].code == firstcode + 2)
+                secdecimals = wxMax(secdecimals, items[i].decimals);
+        }
+
+        value = fabs(value);
+        if(secdecimals >= 0) {
+            double s = Round(value * 3600, secdecimals);
+            degrees = floor(s / 3600);
+            s -= degrees * 3600;
+            minutes = floor(s / 60);
+            seconds = Clean(s - minutes * 60, secdecimals);
+        } else if(mindecimals >= 0) {
+            double m = Round(value * 60, mindecimals);
+            degrees = floor(m / 60);
+            minutes = Clean(m - degrees * 60, mindecimals);
+        } else
+            degrees = floor(value);
+    }
+
+    double degrees, minutes, seconds;
+
+private:
+    static double Round(double value, int decimals)
+    {
+        double scale = pow(10., decimals);
+        return floor(value * scale + .5) / scale;
+    }
+    static double Clean(double value, int decimals) { return wxMax(Round(value, decimals), 0.); }
+};
+
+static wxString Hemisphere(double value, char positive, char negative)
+{
+    if(!std::isfinite(value))
+        return "-";
+    return wxString(value < 0 ? negative : positive);
 }
 
 wxString statusbar_pi::StatusString(PlugIn_ViewPort *vp)
 {
-    StatusbarConfig &c = m_config;
-
-    wxString text = c.DisplayString;
     wxString outputtext;
 
+    std::vector<DisplayItem> items = ParseDisplayString(m_config.DisplayString);
+
+    PositionParts shiplat(lastfix.Lat, items, 'A'), shiplon(lastfix.Lon, items, 'E');
+    PositionParts cursorlat(m_cursor_lat, items, 'O'), cursorlon(m_cursor_lon, items, 'S');
+
+    // from the ship to the cursor
+    bool known = std::isfinite(lastfix.Lat) && std::isfinite(lastfix.Lon) &&
+        std::isfinite(m_cursor_lat) && std::isfinite(m_cursor_lon);
     double brg = NAN, dist = NAN;
-    for(unsigned int i = 0; i< text.length(); i++)
-        if(text[i] == '\\') {
-            if(++i >= text.length()) break;
-            if(text[i] == '\\')
-                outputtext += '\\';
-            else if(text[i] == 'n')
-                outputtext += '\n';
-        } else
-        if(text[i] == '%') {
-            if(++i >= text.length()) break;
-            wxString ipart, fpart;
-            while(i < text.length()) {
-                if(text[i] == '.')
-                    break;
-                if(text[i] >= '0' && text[i] <= '9')
-                    ipart += text[i];
-                else goto done;
-                if(++i >= text.length()) break;
+    if(known)
+        DistanceBearingMercator_Plugin(m_cursor_lat, m_cursor_lon,
+                                       lastfix.Lat, lastfix.Lon, &brg, &dist);
+
+    for(size_t i = 0; i < items.size(); i++) {
+        const DisplayItem &item = items[i];
+        const wxString degree = wxString::FromUTF8("\xC2\xB0");
+
+        switch(item.code) {
+        case 0: outputtext += item.text; break;
+
+        case 'A': outputtext += FormatValue(item, shiplat.degrees); break;
+        case 'B': outputtext += FormatValue(item, shiplat.minutes); break;
+        case 'C': outputtext += FormatValue(item, shiplat.seconds); break;
+        case 'D': outputtext += Hemisphere(lastfix.Lat, 'N', 'S'); break;
+        case 'E': outputtext += FormatValue(item, shiplon.degrees); break;
+        case 'F': outputtext += FormatValue(item, shiplon.minutes); break;
+        case 'G': outputtext += FormatValue(item, shiplon.seconds); break;
+        case 'H': outputtext += Hemisphere(lastfix.Lon, 'E', 'W'); break;
+
+        case 'I':
+            outputtext += FormatValue(item, toUsrSpeed_Plugin(lastfix.Sog)) +
+                " " + getUsrSpeedUnit_Plugin();
+            break;
+        case 'J': outputtext += FormatValue(item, lastfix.Cog, true) + degree; break;
+        case 'K': outputtext += FormatValue(item, lastfix.Hdt, true) + degree; break;
+        case 'L': outputtext += FormatValue(item, lastfix.Hdm, true) + degree; break;
+
+        case 'O': outputtext += FormatValue(item, cursorlat.degrees); break;
+        case 'P': outputtext += FormatValue(item, cursorlat.minutes); break;
+        case 'Q': outputtext += FormatValue(item, cursorlat.seconds); break;
+        case 'R': outputtext += Hemisphere(m_cursor_lat, 'N', 'S'); break;
+        case 'S': outputtext += FormatValue(item, cursorlon.degrees); break;
+        case 'T': outputtext += FormatValue(item, cursorlon.minutes); break;
+        case 'U': outputtext += FormatValue(item, cursorlon.seconds); break;
+        case 'V': outputtext += Hemisphere(m_cursor_lon, 'E', 'W'); break;
+
+        case 'W': outputtext += FormatValue(item, brg, true) + degree; break;
+        case 'X':
+            outputtext += FormatValue(item, toUsrDistance_Plugin(dist)) +
+                " " + getUsrDistanceUnit_Plugin();
+            break;
+        case 'Y': {
+            double gcdist = NAN;
+            if(known)
+                gcdist = DistGreatCircle_Plugin(lastfix.Lat, lastfix.Lon,
+                                                m_cursor_lat, m_cursor_lon);
+            outputtext += FormatValue(item, toUsrDistance_Plugin(gcdist)) +
+                " " + getUsrDistanceUnit_Plugin();
+        } break;
+
+        case 'Z':
+            outputtext += wxString::Format(" %.0f (%3.1fx)",
+                                           vp->chart_scale, 265*vp->view_scale_ppm );
+            break;
+
+        case 'a':
+            outputtext += FormatValue(item, vp->rotation * 180 / M_PI);
+            break;
+        case 'f': {
+            static wxLongLong last = 0;
+            static double lpfps = 0;
+            wxLongLong now = wxGetUTCTimeMillis();
+            if(last != 0) {
+                double ms = wxMax((now - last).ToDouble(), 1.);
+                lpfps = .03 * 1000 / ms + .97 * lpfps;
+                outputtext += FormatValue(item, lpfps);
             }
-            if(++i >= text.length()) break;
-            while(i < text.length()) {
-                if(text[i] >= '0' && text[i] <= '9')
-                    fpart += text[i];
-                else break;
-                if(++i >= text.length()) break;
-            }
-        done:
-            wxString fmt = _T("%") + ipart + _T(".") + fpart + _T("f");
+            last = now;
+        } break;
 
-            bool degree = false;
-            wxString units;
-            double value = NAN;
-            switch((char)text[i]) {
-            case 'A': value = fabs(trunc(lastfix.Lat)); break;
-            case 'B': value = Minutes(lastfix.Lat); break;
-            case 'C': value = Seconds(lastfix.Lat); break;
-            case 'D': outputtext += (lastfix.Lat > 0) ? 'N' : 'S'; break;
-            case 'E': value = fabs(trunc(lastfix.Lon)); break;
-            case 'F': value = Minutes(lastfix.Lon); break;
-            case 'G': value = Seconds(lastfix.Lon); break;
-            case 'H': outputtext += (lastfix.Lon > 0) ? 'E' : 'W'; break;
-            case 'I':
-                value = toUsrSpeed_Plugin(lastfix.Sog);
-                units = getUsrSpeedUnit_Plugin(); break;
-            case 'J': value = lastfix.Cog; degree=true; break;
-            case 'K': value = lastfix.Hdt; degree=true; break;
-            case 'L': value = lastfix.Hdm; degree=true; break;
+        case 'd':
+            outputtext += wxDateTime::Now().FormatDate();
+            // force refresh at midnight
+            if(!m_DateRefreshTimer.IsRunning())
+                m_DateRefreshTimer.Start
+                    (1000 * (24*60*60 + 1 - (wxDateTime::Now() -
+                                             wxDateTime::Today()).GetSeconds().ToLong()),
+                     wxTIMER_ONE_SHOT);
+            break;
+        case 't': {
+            wxDateTime now = wxDateTime::Now();
+            outputtext += now.Format("%H:%M");
+            // force refresh when the next minute starts
+            if(!m_TimeRefreshTimer.IsRunning())
+                m_TimeRefreshTimer.Start(1000 * (61 - wxMin(now.GetSecond(), 59)),
+                                         wxTIMER_ONE_SHOT);
+        } break;
+        case 'z':
+            outputtext += wxDateTime::Now().Format("%Z");
+            break;
+        case '%': outputtext += "%"; break;
+        }
+    }
 
-            case 'O': value = fabs(trunc(m_cursor_lat)); break;
-            case 'P': value = Minutes(m_cursor_lat); break;
-            case 'Q': value = Seconds(m_cursor_lat); break;
-            case 'R': outputtext += (m_cursor_lat > 0) ? 'N' : 'S'; break;
-            case 'S': value = fabs(trunc(m_cursor_lon)); break;
-            case 'T': value = Minutes(m_cursor_lon); break;
-            case 'U': value = Seconds(m_cursor_lon); break;
-            case 'V': outputtext += (m_cursor_lon > 0) ? 'E' : 'W'; break;
-
-#if (API_VERSION_MAJOR == 1) && (API_VERSION_MINOR < 10)
-#define DistanceBearingMercator_Plugin DistanceBearingMercator
-#define DistGreatCircle_Plugin DistGreatCircle
-#endif
-            case 'W': {
-                if(isnan(brg))
-                    DistanceBearingMercator_Plugin(m_cursor_lat, m_cursor_lon,
-                                                   lastfix.Lat, lastfix.Lon, &brg, &dist);
-                value = brg;
-                degree = true;
-            } break;
-            case 'X': {
-                if(isnan(dist))
-                    DistanceBearingMercator_Plugin(lastfix.Lat, lastfix.Lon,
-                                                   m_cursor_lat, m_cursor_lon, &brg, &dist);
-                value = toUsrDistance_Plugin(dist);
-                units = getUsrDistanceUnit_Plugin();
-            } break;
-            case 'Y': {
-                double gcdist = toUsrDistance_Plugin(
-                    DistGreatCircle_Plugin(lastfix.Lat, lastfix.Lon, m_cursor_lat, m_cursor_lon));
-                value = toUsrDistance_Plugin(gcdist);
-                units = getUsrDistanceUnit_Plugin();
-            } break;
-
-            case 'Z':
-                outputtext += wxString::Format(_T(" %.0f (%3.1fx)"),
-                                               vp->chart_scale, 265*vp->view_scale_ppm );
-                break;
-
-            case 'a':
-                value = vp->rotation * 180 / M_PI;
-                break;
-            case 'f':
-            {
-                wxDateTime now = wxDateTime::UNow();
-                static wxDateTime last;
-                if(last.IsValid()) {
-                    static float lpfps;
-                    int ms = (now - last).GetMilliseconds().ToLong();
-                    if(ms < 1)
-                        ms = 1;
-                    float fps = 1000.0 / ms;
-                    lpfps = .03 * fps + .97 * lpfps;
-                    value = lpfps;
-                }
-                last = now;
-            } break;
-            case 'd':
-                outputtext += wxDateTime::Now().FormatDate();
-                // force refresh at midnight
-                if(!m_DateRefreshTimer.IsRunning())
-                    m_DateRefreshTimer.Start
-                        (1000 * (24*60*60 - (wxDateTime::Now() -
-                                             wxDateTime::Today()).GetSeconds().ToLong()));
-                break;
-            case 't':
-                outputtext += wxDateTime::Now().Format(_T("%H:%M"));
-                m_TimeRefreshTimer.Start(1000 * 60);
-                break;
-            case 'z':
-                outputtext += wxDateTime::Now().Format(_T("%Z"));
-                break;
-            case '%': outputtext += _T("%"); break;
-            }
-
-            if(!isnan(value)) {
-                long fparti = 0;
-                fpart.ToLong(&fparti);
-                if(fparti == 0){
-                    value = trunc(value);
-                    outputtext += wxString::Format(fmt, value);
-                }
-                else {
-                    double ival = trunc(value);
-                    double xtra = fabs(value - ival);
-                    wxString ifmt = "%" + ipart + ".0" + "f";
-
-                    wxString rfmt = "%." + fpart + "f";
-                    wxString rem = wxString::Format(rfmt, xtra);
-                    if (rem.StartsWith("1.")){      // printf rounded up
-                        ival += 1.0;
-                        outputtext += wxString::Format(ifmt, ival);
-
-                        rem = wxString::Format(rfmt, 0.);
-                        outputtext += rem.Mid(1);
-                    }
-                    else {
-                        outputtext += wxString::Format(ifmt, ival);
-                        outputtext += rem.Mid(1);
-                    }
-                }
-                if(degree)
-                    outputtext += _T("\u00B0");
-                if(units.size())
-                    outputtext += _T(" ") + units;
-            }
-        } else
-            outputtext += text[i];
-
-    if(outputtext.Length() > 200)       // avoid absurd uninitialized data strings
-        return "";
-    else
-        return outputtext;
+    return outputtext;
 }
 
 bool statusbar_pi::RenderOverlay(wxDC &dc, PlugIn_ViewPort *vp)
@@ -482,33 +571,83 @@ bool statusbar_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
 {
     piDC pidc;
     glEnable( GL_BLEND );
+    glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
     pidc.SetVP(vp);
     Render(pidc, vp);
     glDisable( GL_BLEND );
     return true;
 }
 
+#ifndef USE_ANDROID_GLES2
+// Size of a text as it is drawn in a bitmap. On a high DPI display piDC measures
+// it with another scale than it draws it.
+static wxSize TextSize(const wxString &text, const wxFont &font)
+{
+    wxBitmap bmp(1, 1, 24);
+    wxMemoryDC mdc(bmp);
+    mdc.SetFont(font);
+    return mdc.GetMultiLineTextExtent(text);
+}
+
+// Text with an alpha channel: neither wxDC nor piDC apply the alpha of the colour
+static wxBitmap TransparentText(const wxString &text, const wxFont &font,
+                                const wxColour &color, int width, int height)
+{
+    wxBitmap bmp(width, height, 24);
+    {
+        wxMemoryDC mdc(bmp);
+        mdc.SetBackground(*wxBLACK_BRUSH);
+        mdc.Clear();
+        mdc.SetFont(font);
+        mdc.SetTextForeground(*wxWHITE);
+        mdc.DrawText(text, 0, 0);
+    }
+
+    wxImage image = bmp.ConvertToImage();
+    const int w = image.GetWidth(), h = image.GetHeight();
+    unsigned char *rgb = image.GetData();
+    unsigned char *alpha = (unsigned char *)malloc(w * h);
+    for(int i = 0; i < w * h; i++) {
+        alpha[i] = rgb[3*i + 1] * color.Alpha() / 255;
+        rgb[3*i + 0] = color.Red();
+        rgb[3*i + 1] = color.Green();
+        rgb[3*i + 2] = color.Blue();
+    }
+    image.SetAlpha(alpha);      // image takes ownership
+    return wxBitmap(image, 32);
+}
+#endif
+
 void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
 {
-    m_LastRefreshTime = wxDateTime::UNow();
+    m_LastRefresh.Start();
+    m_bRendered = true;
 
     wxString outputtext = StatusString(vp);
-    wxWindow *parent_window = GetOCPNCanvasWindow();
+    if(outputtext.empty())
+        return;
 
     StatusbarConfig &c = m_config;
 
+    // the canvas being drawn, which is not always the main one
     int px = c.XPosition;
-    int py = parent_window->GetSize().y - GetYPosition();
+    int py = vp->pix_height - GetYPosition();
 
     int width, height;
     dc.SetFont(c.font);
     dc.GetTextExtent(outputtext, &width, &height);
+#ifndef USE_ANDROID_GLES2
+    if(!dc.GetDC()) {
+        wxSize size = TextSize(outputtext, c.font);
+        width = size.x, height = size.y;
+    }
+#endif
     py -= height;
 
     wxColour color = c.bgcolor;
+    int alpha = c.bgcolor.Alpha();
 
 #if wxUSE_GRAPHICS_CONTEXT
-    int alpha = c.bgcolor.Alpha();
     if(alpha && dc.GetDC()) {
         wxGraphicsContext *pgc = NULL;
         wxMemoryDC *pmdc = wxDynamicCast(dc.GetDC(), wxMemoryDC);
@@ -520,14 +659,35 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
         if(pgc) {
             pgc->SetBrush(wxColour(color.Red(), color.Green(), color.Blue(), alpha));
             pgc->DrawRectangle(px, py, width, height);
-	    delete pgc;
+            delete pgc;
         }
-    } else
+    }
 #endif
 
-    dc.SetTextBackground(color);   
+#ifndef USE_ANDROID_GLES2
+    if(!dc.GetDC() || c.color.Alpha() < 255) {
+        if(alpha && !dc.GetDC()) {
+            dc.SetPen(*wxTRANSPARENT_PEN);
+            dc.SetBrush(wxBrush(color));
+            dc.DrawRectangle(px, py, width, height);
+        }
+        if(c.color.Alpha() && width > 0 && height > 0)
+            dc.DrawBitmap(TransparentText(outputtext, c.font, c.color, width, height),
+                          px, py, true);
+        return;
+    }
+#endif
+
+    if(!dc.GetDC())
+        dc.SetTextBackground(color);
     dc.SetTextForeground(c.color);
     dc.DrawText(outputtext, px, py);
+}
+
+void statusbar_pi::RefreshCanvases()
+{
+    for(int i = 0; i < GetCanvasCount(); i++)
+        RequestRefresh(GetCanvasByIndex(i));
 }
 
 void statusbar_pi::SetCursorLatLon(double lat, double lon)
@@ -535,9 +695,13 @@ void statusbar_pi::SetCursorLatLon(double lat, double lon)
     m_cursor_lat = lat, m_cursor_lon = lon;
 
     /* refresh but not too fast as it consumes much cpu */
-    if(!m_LastRefreshTime.IsValid() ||
-       (wxDateTime::UNow() - m_LastRefreshTime).GetMilliseconds().ToLong() > 400)
-        RequestRefresh(GetOCPNCanvasWindow());
+    const long interval = 400;
+    long elapsed = m_LastRefresh.Time();
+    if(!m_bRendered || elapsed >= interval)
+        RefreshCanvases();
+    else if(!m_CursorRefreshTimer.IsRunning())
+        // show the last position, also if the cursor stops moving now
+        m_CursorRefreshTimer.Start(interval - elapsed, wxTIMER_ONE_SHOT);
 }
 
 void statusbar_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex &pfix)
@@ -547,33 +711,37 @@ void statusbar_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex &pfix)
 
 void statusbar_pi::ShowPreferencesDialog( wxWindow* parent )
 {
-    SaveConfig();
-    if(!m_PreferencesDialog) {
-        m_PreferencesDialog = new StatusbarPrefsDialog(GetOCPNCanvasWindow(), *this);
-        m_PreferencesDialog->LoadConfig();
-#ifdef __OCPN__ANDROID__
-        m_PreferencesDialog->GetHandle()->setStyleSheet( qtStyleSheet);
-#endif
-    }
+    if(m_PreferencesDialog)     // already open
+        return;
 
+    StatusbarPrefsDialog dlg(parent ? parent : GetOCPNCanvasWindow(), *this);
+    m_PreferencesDialog = &dlg;
+    dlg.LoadConfig();
 #ifdef __OCPN__ANDROID__
-   	m_PreferencesDialog->Centre( wxBOTH );
-    m_PreferencesDialog->ShowModal();
-    m_PreferencesDialog->SaveConfig();
-#else
-    m_PreferencesDialog->ShowModal();
-    m_PreferencesDialog->SaveConfig();
-    GetOCPNCanvasWindow()->Refresh();
+    dlg.GetHandle()->setStyleSheet( qtStyleSheet);
+    dlg.Centre( wxBOTH );
 #endif
+    DimeWindow(&dlg);
+
+    dlg.ShowModal();
+    dlg.SaveConfig();
+    m_PreferencesDialog = NULL;
+
+    SaveConfig();
+    RefreshCanvases();
 }
 
 void statusbar_pi::SetColorScheme(PI_ColorScheme cs)
 {
-    if(m_PreferencesDialog)
-        DimeWindow(m_PreferencesDialog);
     SaveConfig();
     m_ColorScheme = cs;
     LoadConfig();
+
+    if(m_PreferencesDialog) {
+        // show the colors of the new scheme, or the old ones would be saved in it
+        m_PreferencesDialog->LoadConfig();
+        DimeWindow(m_PreferencesDialog);
+    }
 }
 
 wxString statusbar_pi::ColorSchemeName()
@@ -668,5 +836,5 @@ bool statusbar_pi::SaveConfig(void)
 
 void statusbar_pi::OnRefreshTimer( wxTimerEvent & )
 {
-    RequestRefresh(GetOCPNCanvasWindow());
+    RefreshCanvases();
 }
