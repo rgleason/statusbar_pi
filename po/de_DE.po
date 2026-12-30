@@ -179,3 +179,79 @@ msgstr "Senkrecht"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Bei senkrechter Anordnung beginnt überall dort eine neue Zeile, wo zwei oder mehr Leerzeichen stehen."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Elemente auswählen"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Schiff"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Mauszeiger"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Karte und Zeit"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Positionsformat"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Position"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Geschwindigkeit (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurs (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Steuerkurs rechtweisend"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Steuerkurs magnetisch"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Peilung vom Schiff"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Entfernung"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Entfernung, Großkreis"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Kartenmaßstab"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Kartendrehung"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Zeitzone"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Bilder pro Sekunde"

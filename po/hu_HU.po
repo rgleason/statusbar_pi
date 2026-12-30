@@ -164,3 +164,79 @@ msgstr "Függőleges"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Függőleges elrendezésnél új sor kezdődik ott, ahol két vagy több szóköz van."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Elemek kiválasztása"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Hajó"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Kurzor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Térkép és idő"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Pozíció formátuma"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Pozíció"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Sebesség (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Útirány (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Valódi irány"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Mágneses irány"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Irányszög a hajótól"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Távolság"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Távolság, főkör"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Térkép méretaránya"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Térkép elforgatása"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Dátum"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Idő"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Időzóna"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Képkocka másodpercenként"

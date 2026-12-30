@@ -180,3 +180,79 @@ msgstr "Loddrett"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Med loddrett oppsett begynner en ny linje der det er to eller flere mellomrom."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Velg elementer"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Skip"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Markør"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Kart og tid"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Posisjonsformat"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Posisjon"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Fart (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurs (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Rettvisende styrt kurs"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magnetisk styrt kurs"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Peiling fra skipet"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Avstand"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Avstand, storsirkel"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Kartmålestokk"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Kartrotasjon"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Dato"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Tid"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Tidssone"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Bilder per sekund"

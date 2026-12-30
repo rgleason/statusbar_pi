@@ -164,3 +164,79 @@ msgstr "Vertical"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Amb la disposició vertical, comença una línia nova on hi ha dos espais o més."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Selecciona elements"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Vaixell"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Cursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Carta i hora"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Format de la posició"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Posició"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Velocitat (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Rumb (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Rumb vertader"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Rumb magnètic"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Demora des del vaixell"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Distància"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Distància, cercle màxim"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Escala de la carta"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Rotació de la carta"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Data"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Hora"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Fus horari"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Imatges per segon"

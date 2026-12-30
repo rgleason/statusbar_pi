@@ -1,4 +1,5 @@
 src/statusbar_pi.cpp
 src/StatusbarUI.cpp
+src/display_items.cpp
 src/android_dialog.cpp
 src/touch_controls.cpp

@@ -164,3 +164,79 @@ msgstr ""
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr ""
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr ""

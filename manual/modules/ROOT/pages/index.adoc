@@ -92,6 +92,23 @@ follows the height of the chart bar.
 spaces, so that the values are below each other. A `\n` in the Display
 String starts a new line in both.
 
+=== Select Items
+
+The button *Select Items* opens a window with a check box for everything
+that the status bar can show, in the groups Ship, Cursor, and Chart and time.
+The Display String is below them. Each change is visible on the chart at
+once.
+
+* Tick an item to add it, with a short label. Clear it to remove it together
+with its label. Other text, labels and number formats that you have written
+stay as they are.
+* *Position format* chooses between decimal minutes, and minutes and seconds.
+* You can also write in the Display String. The check boxes follow.
+* *Info* shows the codes and formats, see below.
+
+With an empty Display String there is no status bar, and no icons on the
+chart. Open the Preferences in OpenCPN's list of plugins to choose items again.
+
 === Select Dropdown
 
 Used to control the Appearance of the data. There are three *Select*
@@ -126,7 +143,7 @@ Select Dropdown - Ownship
 
 === Info Button
 
-The button *Info* displays a popup window with the Code key. The allowed
+The button *Info* in the window *Select Items* displays a popup window with the Code key. The allowed
 Display strings can include the following formats:
 
 For example:

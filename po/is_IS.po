@@ -164,3 +164,79 @@ msgstr "Lóðrétt"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Í lóðréttri uppsetningu byrjar ný lína þar sem eru tvö eða fleiri bil."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Velja atriði"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Skip"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Bendill"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Kort og tími"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Snið staðsetningar"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Staðsetning"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Hraði (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Stefna (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Réttvísandi stefna"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Segulstefna"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Miðun frá skipi"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Fjarlægð"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Fjarlægð, stórbaugur"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Mælikvarði korts"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Snúningur korts"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Dagsetning"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Tími"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Tímabelti"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Rammar á sekúndu"

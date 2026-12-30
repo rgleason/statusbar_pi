@@ -180,3 +180,79 @@ msgstr "Pystysuora"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Pystysuorassa asettelussa uusi rivi alkaa kohdasta, jossa on vähintään kaksi välilyöntiä."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Valitse kohteet"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Alus"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Osoitin"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Kartta ja aika"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Sijainnin muoto"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Sijainti"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Nopeus (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurssi (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Tosikeulasuunta"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magneettinen keulasuunta"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Suuntima aluksesta"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Etäisyys"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Etäisyys, isoympyrä"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Kartan mittakaava"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Kartan kierto"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Päivämäärä"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Aika"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Aikavyöhyke"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Kuvaa sekunnissa"

@@ -176,3 +176,79 @@ msgstr "Pionowy"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "W układzie pionowym nowy wiersz zaczyna się tam, gdzie są co najmniej dwie spacje."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Wybierz elementy"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Statek"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Kursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Mapa i czas"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Format pozycji"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Pozycja"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Prędkość (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurs (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Kurs rzeczywisty"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Kurs magnetyczny"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Namiar ze statku"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Odległość"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Odległość, ortodroma"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Skala mapy"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Obrót mapy"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Data"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Godzina"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Strefa czasowa"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Klatki na sekundę"

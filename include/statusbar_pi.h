@@ -76,7 +76,7 @@ protected:
     void OnChanged() override;
     void OnFont() override;
     void OnBuiltinString( int selection ) override;
-    void OnDisplayStringInfo() override;
+    void OnSelectItems() override;
     void OnAboutAuthor() override;
 
 private:

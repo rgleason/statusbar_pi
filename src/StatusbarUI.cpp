@@ -3,6 +3,7 @@
 #include "StatusbarUI.h"
 
 #include "dim_dialog.h"
+#include "display_items.h"
 #include "ocpn_plugin.h"
 
 StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
@@ -116,7 +117,7 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
     m_cBuiltinString->SetSelection(0);
   });
   builtin->Add(m_cBuiltinString, label);
-  addButton(builtin, _("Info"), [this]() { OnDisplayStringInfo(); });
+  addButton(builtin, _("Select Items"), [this]() { OnSelectItems(); });
   contents->Add(builtin, 0, wxEXPAND);
 
   m_tDisplayString =
@@ -173,4 +174,149 @@ void StatusbarPrefsDialogBase::SetSchemeColours() {
   DimDialog(this);
 #endif
   Refresh();
+}
+
+// ---------------------------------------------------------- DisplayItemsDialog
+
+DisplayItemsDialog::DisplayItemsDialog(
+    wxWindow* parent, const wxString& display,
+    std::function<void(const wxString&)> changed,
+    std::function<void(wxWindow*)> info)
+    : wxDialog(parent, wxID_ANY, _("Select Items"), wxDefaultPosition,
+               wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
+      m_items(display_items::Count()), m_changed(changed),
+      m_removed(display_items::Count()) {
+  using namespace display_items;
+  const wxString headings[GROUPS] = {_("Ship"), _("Cursor"),
+                                     _("Chart and time")};
+  int columns = GROUPS;
+#ifdef OWN_TITLE_ROW
+  android_dialog::ScrolledPage* page = new android_dialog::ScrolledPage(this);
+  wxWindow* in = page->Contents();
+  const int line = android_dialog::LineHeight();
+  const int gap = wxMax(2, line / 6);
+  // As many groups beside each other as the screen has room for
+  int widths[GROUPS] = {0, 0, 0};
+  for (int i = 0; i < Count(); i++)
+    widths[Get(i).group] =
+        wxMax(widths[Get(i).group],
+              android_dialog::TextSize(wxGetTranslation(Get(i).name)).x +
+                  7 * line / 2);
+  const int room = android_dialog::UsableScreen().width * 9 / 10;
+  if (widths[0] + widths[1] + widths[2] > room)
+    columns = wxMax(widths[0], widths[2]) + widths[1] <= room ? 2 : 1;
+#else
+  wxWindow* in = this;
+  const int gap = FromDIP(5);
+#endif
+  const wxSizerFlags label =
+      wxSizerFlags().Align(wxALIGN_CENTER_VERTICAL).Border(wxALL, gap);
+
+  wxFlexGridSizer* grid = new wxFlexGridSizer(columns, 0, 2 * gap);
+  for (int group = 0; group < GROUPS; group++) {
+    wxBoxSizer* column = new wxBoxSizer(wxVERTICAL);
+    column->Add(new wxStaticText(in, wxID_ANY, headings[group]), 0, wxALL, gap);
+    for (int i = 0; i < Count(); i++) {
+      if (Get(i).group != group) continue;
+      m_items[i] = new wxCheckBox(in, wxID_ANY, wxGetTranslation(Get(i).name));
+      m_items[i]->Bind(wxEVT_CHECKBOX,
+                       [this, i](wxCommandEvent&) { OnItem(i); });
+      column->Add(m_items[i], 0, wxLEFT | wxRIGHT | wxBOTTOM, gap);
+    }
+    grid->Add(column);
+  }
+
+  // Examples need no translation
+  const wxString degree = wxString::FromUTF8("\xC2\xB0");
+  const wxString formats[] = {"41" + degree + " 23.4567'",
+                              "41" + degree + " 23' 27.4\""};
+  m_format = new wxChoice(in, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2,
+                          formats);
+  m_format->SetSelection(HasSeconds(display) ? 1 : 0);
+  m_format->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { OnFormat(); });
+  wxBoxSizer* format = new wxBoxSizer(wxHORIZONTAL);
+  format->Add(new wxStaticText(in, wxID_ANY, _("Position format")), label);
+  format->Add(m_format, label);
+
+  m_text = new wxTextCtrl(in, wxID_ANY, display, wxDefaultPosition,
+                          wxDefaultSize, wxTE_MULTILINE);
+  m_text->Bind(wxEVT_TEXT, [this](wxCommandEvent&) { OnText(); });
+
+  wxBoxSizer* contents = new wxBoxSizer(wxVERTICAL);
+  contents->Add(grid, 0, wxEXPAND);
+  contents->Add(format, 0, wxEXPAND);
+  contents->Add(new wxStaticText(in, wxID_ANY, _("Display String")), 0, wxALL,
+                gap);
+  contents->Add(m_text, 1, wxEXPAND | wxALL, gap);
+
+  wxStdDialogButtonSizer* ok = new wxStdDialogButtonSizer();
+  ok->AddButton(new wxButton(this, wxID_OK));
+  ok->Realize();
+  // This number: SetUpDialog puts it at the left of the line with OK
+  wxButton* codes = new wxButton(this, wxID_ABOUT, _("Info"));
+  codes->Bind(wxEVT_BUTTON, [this, info](wxCommandEvent&) { info(this); });
+  wxBoxSizer* outer = new wxBoxSizer(wxVERTICAL);
+  ShowItems();
+#ifdef OWN_TITLE_ROW
+  ok->Add(codes);
+  in->SetSizer(contents);
+  outer->Add(page, 1, wxEXPAND);
+  outer->Add(ok, 0, wxEXPAND);
+  SetSizer(outer);
+  android_dialog::SetUpDialog(
+      this, std::vector<android_dialog::ScrolledPage*>(1, page));
+#else
+  m_text->SetMinSize(wxSize(FromDIP(420), 4 * m_text->GetCharHeight()));
+  outer->Add(contents, 1, wxEXPAND);
+  wxBoxSizer* buttons = new wxBoxSizer(wxHORIZONTAL);
+  buttons->Add(codes, label);
+  buttons->AddStretchSpacer();
+  buttons->Add(ok, label);
+  outer->Add(buttons, 0, wxEXPAND);
+  SetSizer(outer);
+  GetSizer()->SetSizeHints(this);
+  CentreOnParent();
+  DimeWindow(this);
+  DimDialog(this);
+#endif
+}
+
+void DisplayItemsDialog::OnItem(int item) {
+  const wxString display = m_text->GetValue();
+  Removed& removed = m_removed[item];
+  if (!m_items[item]->GetValue()) {
+    removed.before = display;
+    removed.after = display_items::Remove(display, item);
+    Change(removed.after);
+  } else if (!removed.before.empty() && removed.after == display) {
+    Change(removed.before);
+  } else {
+    Change(display_items::Add(display, item, m_format->GetSelection() == 1));
+  }
+}
+
+void DisplayItemsDialog::OnFormat() {
+  Change(display_items::SetSeconds(m_text->GetValue(),
+                                   m_format->GetSelection() == 1));
+}
+
+void DisplayItemsDialog::OnText() {
+  // Written by the user: what is in it now
+  const wxString display = m_text->GetValue();
+  if (display_items::HasPosition(display))
+    m_format->SetSelection(display_items::HasSeconds(display) ? 1 : 0);
+  ShowItems();
+  m_changed(display);
+}
+
+void DisplayItemsDialog::Change(const wxString& display) {
+  m_text->ChangeValue(display);
+  ShowItems();
+  m_changed(display);
+}
+
+void DisplayItemsDialog::ShowItems() {
+  const wxString display = m_text->GetValue();
+  for (size_t i = 0; i < m_items.size(); i++)
+    m_items[i]->SetValue(display_items::Has(display, (int)i));
 }

@@ -175,3 +175,79 @@ msgstr "Dikey"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Dikey düzende, iki veya daha fazla boşluk olan yerde yeni satır başlar."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Öğeleri seç"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Gemi"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "İmleç"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Harita ve saat"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Konum biçimi"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Konum"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Hız (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Rota (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Gerçek baş yönü"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Manyetik baş yönü"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Gemiden kerteriz"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Mesafe"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Mesafe, büyük daire"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Harita ölçeği"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Harita dönüşü"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Tarih"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Saat"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Saat dilimi"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Saniyedeki kare sayısı"

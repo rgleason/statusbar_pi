@@ -164,3 +164,79 @@ msgstr "Вертикальное"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "При вертикальном расположении новая строка начинается там, где стоят два или более пробела."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Выбрать элементы"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Судно"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Курсор"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Карта и время"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Формат координат"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Координаты"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Скорость (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Путевой угол (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Истинный курс"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Магнитный курс"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Пеленг с судна"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Расстояние"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Расстояние по ортодромии"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Масштаб карты"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Поворот карты"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Дата"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Время"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Кадров в секунду"

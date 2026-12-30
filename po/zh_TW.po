@@ -164,3 +164,79 @@ msgstr "垂直"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "使用垂直版面配置時，凡有兩個或更多空格處都會另起一行。"
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "選擇項目"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "本船"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "游標"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "海圖和時間"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "位置格式"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "位置"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "航速 (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "航向 (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "真艏向"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "磁艏向"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "從本船的方位"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "距離"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "大圓距離"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "海圖比例尺"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "海圖旋轉"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "日期"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "時間"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "時區"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "每秒影格數"

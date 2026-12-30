@@ -180,3 +180,79 @@ msgstr "Lodrät"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Med lodrät layout börjar en ny rad där det finns två eller fler mellanslag."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Välj objekt"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Fartyg"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Markör"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Sjökort och tid"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Positionsformat"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Position"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Fart (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurs (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Rättvisande stävad kurs"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magnetisk stävad kurs"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Bäring från fartyget"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Avstånd"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Avstånd, storcirkel"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Sjökortets skala"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Sjökortets rotation"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Tid"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Tidszon"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Bilder per sekund"

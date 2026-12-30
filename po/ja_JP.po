@@ -168,3 +168,79 @@ msgstr "縦"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "縦のレイアウトでは、空白が2つ以上続く場所で改行します。"
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "項目を選択"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "自船"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "カーソル"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "海図と時刻"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "位置の形式"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "位置"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "速力 (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "針路 (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "真方位の船首方位"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "磁気船首方位"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "自船からの方位"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "距離"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "距離（大圏）"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "海図の縮尺"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "海図の回転"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "日付"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "時刻"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "タイムゾーン"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "1秒あたりのフレーム数"

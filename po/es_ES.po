@@ -180,3 +180,79 @@ msgstr "Vertical"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Con la disposición vertical, empieza una línea nueva donde hay dos o más espacios."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Seleccionar elementos"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Barco"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Cursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Carta y hora"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Formato de posición"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Posición"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Velocidad (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Rumbo (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Rumbo verdadero"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Rumbo magnético"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Demora desde el barco"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Distancia"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Distancia, círculo máximo"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Escala de la carta"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Rotación de la carta"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Fecha"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Hora"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Zona horaria"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Imágenes por segundo"

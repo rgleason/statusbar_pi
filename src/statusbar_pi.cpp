@@ -313,7 +313,7 @@ void StatusbarPrefsDialog::OnBuiltinString( int selection )
     }
 }
 
-void StatusbarPrefsDialog::OnDisplayStringInfo()
+static void ShowDisplayStringInfo(wxWindow *parent)
 {
     wxString text = _("\
 Display String can include formats eg: \"%03.0E\" gives ship longitude \
@@ -333,11 +333,20 @@ The following are formats:\n\
     text += "\n" + wxString(_("With the vertical layout, a new line starts \
 wherever there are two or more spaces."));
 #ifdef OWN_TITLE_ROW
-    android_dialog::ShowText(this, _("Statusbar Information"), text);
+    android_dialog::ShowText(parent, _("Statusbar Information"), text);
 #else
-    wxMessageDialog dlg( this, text, _("Statusbar Information"), wxOK | wxICON_INFORMATION );
+    wxMessageDialog dlg( parent, text, _("Statusbar Information"), wxOK | wxICON_INFORMATION );
     dlg.ShowModal();
 #endif
+}
+
+void StatusbarPrefsDialog::OnSelectItems()
+{
+    // Each change is on the chart at once
+    DisplayItemsDialog dlg(this, m_tDisplayString->GetValue(),
+                           [this](const wxString &display) { m_tDisplayString->SetValue(display); },
+                           ShowDisplayStringInfo);
+    dlg.ShowModal();
 }
 
 void StatusbarPrefsDialog::OnAboutAuthor()

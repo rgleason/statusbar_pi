@@ -178,3 +178,79 @@ msgstr "Verticaal"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Bij de verticale indeling begint een nieuwe regel waar twee of meer spaties staan."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Items kiezen"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Schip"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Cursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Kaart en tijd"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Positienotatie"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Positie"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Snelheid (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Koers (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Ware voorliggende koers"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magnetische voorliggende koers"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Peiling vanaf schip"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Afstand"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Afstand, grootcirkel"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Kaartschaal"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Kaartdraaiing"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Tijd"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Tijdzone"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Beelden per seconde"

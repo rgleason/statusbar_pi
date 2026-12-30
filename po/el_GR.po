@@ -180,3 +180,79 @@ msgstr "Κατακόρυφη"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Με την κατακόρυφη διάταξη, νέα γραμμή αρχίζει όπου υπάρχουν δύο ή περισσότερα κενά."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Επιλογή στοιχείων"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Πλοίο"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Δρομέας"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Χάρτης και ώρα"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Μορφή θέσης"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Θέση"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Ταχύτητα (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Πορεία (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Αληθής κατεύθυνση"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Μαγνητική κατεύθυνση"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Διόπτευση από το πλοίο"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Απόσταση"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Απόσταση, μέγιστος κύκλος"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Κλίμακα χάρτη"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Περιστροφή χάρτη"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Ημερομηνία"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Ώρα"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Ζώνη ώρας"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Καρέ ανά δευτερόλεπτο"

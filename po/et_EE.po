@@ -180,3 +180,79 @@ msgstr "Vertikaalne"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Vertikaalse paigutuse korral algab uus rida seal, kus on kaks või enam tühikut."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Vali üksused"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Laev"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Kursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Kaart ja aeg"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Asukoha vorming"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Asukoht"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Kiirus (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurss (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Tõeline suund"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magnetiline suund"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Peiling laevalt"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Kaugus"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Kaugus, suurring"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Kaardi mõõtkava"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Kaardi pööre"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Kuupäev"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Kellaaeg"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Ajavöönd"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Kaadrit sekundis"

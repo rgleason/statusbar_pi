@@ -180,3 +180,79 @@ msgstr "Vertikal"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Pada tata letak vertikal, baris baru dimulai di tempat yang memiliki dua spasi atau lebih."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Pilih item"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Kapal"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Kursor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Peta dan waktu"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Format posisi"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Posisi"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Kecepatan (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Haluan (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Arah sejati"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Arah magnetik"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Baringan dari kapal"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Jarak"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Jarak, lingkaran besar"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Skala peta"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Rotasi peta"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Tanggal"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Waktu"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Zona waktu"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Bingkai per detik"

@@ -164,3 +164,79 @@ msgstr "Svislé"
 #: src/statusbar_pi.cpp
 msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr "Při svislém rozložení začíná nový řádek všude, kde jsou dvě nebo více mezer."
+
+#: src/StatusbarUI.cpp
+msgid "Select Items"
+msgstr "Vybrat položky"
+
+#: src/StatusbarUI.cpp
+msgid "Ship"
+msgstr "Loď"
+
+#: src/StatusbarUI.cpp
+msgid "Cursor"
+msgstr "Kurzor"
+
+#: src/StatusbarUI.cpp
+msgid "Chart and time"
+msgstr "Mapa a čas"
+
+#: src/StatusbarUI.cpp
+msgid "Position format"
+msgstr "Formát polohy"
+
+#: src/display_items.cpp
+msgid "Position"
+msgstr "Poloha"
+
+#: src/display_items.cpp
+msgid "Speed (SOG)"
+msgstr "Rychlost (SOG)"
+
+#: src/display_items.cpp
+msgid "Course (COG)"
+msgstr "Kurz (COG)"
+
+#: src/display_items.cpp
+msgid "True heading"
+msgstr "Pravý kurz lodi"
+
+#: src/display_items.cpp
+msgid "Magnetic heading"
+msgstr "Magnetický kurz lodi"
+
+#: src/display_items.cpp
+msgid "Bearing from ship"
+msgstr "Směrník od lodi"
+
+#: src/display_items.cpp
+msgid "Distance"
+msgstr "Vzdálenost"
+
+#: src/display_items.cpp
+msgid "Distance, great circle"
+msgstr "Vzdálenost po ortodromě"
+
+#: src/display_items.cpp
+msgid "Chart scale"
+msgstr "Měřítko mapy"
+
+#: src/display_items.cpp
+msgid "Chart rotation"
+msgstr "Natočení mapy"
+
+#: src/display_items.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/display_items.cpp
+msgid "Time"
+msgstr "Čas"
+
+#: src/display_items.cpp
+msgid "Time zone"
+msgstr "Časové pásmo"
+
+#: src/display_items.cpp
+msgid "Frames per second"
+msgstr "Snímky za sekundu"
