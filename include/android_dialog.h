@@ -196,6 +196,8 @@ wxSize TouchSize(const wxString& text);
 
 // Width of the scroll bars of ScrolledPage
 int ScrollBarWidth();
+// Of the horizontal one: lower, since phones have little height to spare
+int ScrollBarHeight();
 
 // Calls the function when the window is tapped
 void OnTap(wxWindow* window, std::function<void()> tapped);

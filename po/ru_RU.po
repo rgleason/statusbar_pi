@@ -53,13 +53,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr "Справка"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Цветовая схема"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Цвет"
+msgid "Text Color"
+msgstr "Цвет текста"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -152,3 +148,19 @@ msgstr "Курсив"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Полужирный курсив"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Расположение"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Горизонтальное"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Вертикальное"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "При вертикальном расположении новая строка начинается там, где стоят два или более пробела."

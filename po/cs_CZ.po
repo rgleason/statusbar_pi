@@ -53,13 +53,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr "Informace stavového řádku"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Aktuální barevné schéma"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Barva"
+msgid "Text Color"
+msgstr "Barva textu"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -152,3 +148,19 @@ msgstr "Kurzíva"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Tučná kurzíva"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Rozložení"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Vodorovné"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Svislé"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Při svislém rozložení začíná nový řádek všude, kde jsou dvě nebo více mezer."

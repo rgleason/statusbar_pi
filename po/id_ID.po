@@ -69,13 +69,9 @@ msgstr "String Tampilan dapat mencakup format misalnya: \"%03.0E\" memberi bordi
 msgid "Statusbar Information"
 msgstr "Informasi Statusbar"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Skema Warna Saat Ini"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Warna"
+msgid "Text Color"
+msgstr "Warna teks"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Miring"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Tebal miring"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Tata letak"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Vertikal"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Pada tata letak vertikal, baris baru dimulai di tempat yang memiliki dua spasi atau lebih."

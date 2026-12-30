@@ -72,13 +72,9 @@ msgstr "La chaîne d’affichage propose des formatages adaptables\n"
 msgid "Statusbar Information"
 msgstr "Information"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Etat actuel des  couleurs"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Couleur"
+msgid "Text Color"
+msgstr "Couleur du texte"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -171,3 +167,19 @@ msgstr "Italique"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Gras italique"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Disposition"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horizontale"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Verticale"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Avec la disposition verticale, une nouvelle ligne commence là où il y a deux espaces ou plus."

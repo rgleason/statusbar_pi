@@ -53,13 +53,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr "Informació de Barra d'Estat"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Esquema del Color actual"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Color"
+msgid "Text Color"
+msgstr "Color del text"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -152,3 +148,19 @@ msgstr "Cursiva"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Negreta cursiva"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Disposició"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horitzontal"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Vertical"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Amb la disposició vertical, comença una línia nova on hi ha dos espais o més."

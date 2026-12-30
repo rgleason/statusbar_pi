@@ -69,13 +69,9 @@ msgstr "A frase de apresentação pode incluir formatos ex:: \"%03.0E\" dá a lo
 msgid "Statusbar Information"
 msgstr "Informação do Statusbar"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Esquema de cores atual"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Cor"
+msgid "Text Color"
+msgstr "Cor do texto"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Itálico"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Negrito itálico"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Disposição"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Vertical"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Na disposição vertical, uma nova linha começa onde há dois ou mais espaços."

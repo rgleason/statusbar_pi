@@ -53,12 +53,8 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr ""
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr ""
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
+msgid "Text Color"
 msgstr ""
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
@@ -151,4 +147,20 @@ msgstr ""
 
 #: src/touch_controls.cpp
 msgid "Bold italic"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr ""
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
 msgstr ""

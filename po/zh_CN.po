@@ -69,13 +69,9 @@ msgstr "显示字符串可包含格式，比如%13.0E，即船只经度格式识
 msgid "Statusbar Information"
 msgstr "Statusbar信息"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "当前色彩方案"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "颜色"
+msgid "Text Color"
+msgstr "文字颜色"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "斜体"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "粗斜体"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "布局"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "水平"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "垂直"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "使用垂直布局时，凡有两个或更多空格处都会另起一行。"

@@ -69,13 +69,9 @@ msgstr "Visningssträngen kan inkludera format t. ex: ”%03.0E” ger fartygets
 msgid "Statusbar Information"
 msgstr "StatuslistInformation"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Aktuella färgschema"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Färg"
+msgid "Text Color"
+msgstr "Textfärg"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Kursiv"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Fet kursiv"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Layout"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Vågrät"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Lodrät"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Med lodrät layout börjar en ny rad där det finns två eller fler mellanslag."

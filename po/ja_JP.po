@@ -57,13 +57,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr "ステータス バー情報"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "現在の配色"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "色"
+msgid "Text Color"
+msgstr "文字の色"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -156,3 +152,19 @@ msgstr "斜体"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "太字斜体"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "レイアウト"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "横"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "縦"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "縦のレイアウトでは、空白が2つ以上続く場所で改行します。"

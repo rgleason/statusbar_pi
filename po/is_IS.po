@@ -53,13 +53,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr ""
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr ""
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Litur"
+msgid "Text Color"
+msgstr "Litur texta"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -152,3 +148,19 @@ msgstr "Skáletrað"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Feitt og skáletrað"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Uppsetning"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Lárétt"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Lóðrétt"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Í lóðréttri uppsetningu byrjar ný lína þar sem eru tvö eða fleiri bil."

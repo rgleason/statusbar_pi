@@ -13,7 +13,7 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
   m_titleRow = NULL;
   m_page = new android_dialog::ScrolledPage(this);
   wxWindow* in = m_page->Contents();
-  const int gap = wxMax(2, android_dialog::LineHeight() / 3);
+  const int gap = wxMax(2, android_dialog::LineHeight() / 6);
 #else
   wxWindow* in = this;
   const int gap = FromDIP(5);
@@ -27,25 +27,22 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
   wxBoxSizer* contents = new wxBoxSizer(wxVERTICAL);
 
   // One line for the text and one for the background: colour, transparency
-  wxStaticBoxSizer* scheme =
-      new wxStaticBoxSizer(wxVERTICAL, in, _("Current Color Scheme"));
-  wxWindow* box = scheme->GetStaticBox();
   wxFlexGridSizer* colours = new wxFlexGridSizer(4, 0, 0);
   colours->AddGrowableCol(3);
   auto addColour = [&](const wxString& name, ColourControl*& colour,
                        SliderControl*& transparency) {
-    addLabel(colours, box, name);
+    addLabel(colours, in, name);
 #ifdef OWN_TITLE_ROW
-    colour = new ColourControl(box, wxID_ANY, name);
-    transparency = new SliderControl(box, wxID_ANY, 0, 0, 255);
+    colour = new ColourControl(in, wxID_ANY, name);
+    transparency = new SliderControl(in, wxID_ANY, 0, 0, 255);
 #else
-    colour = new ColourControl(box, wxID_ANY);
+    colour = new ColourControl(in, wxID_ANY);
     colour->SetMinSize(FromDIP(wxSize(76, 24)));
-    transparency = new SliderControl(box, wxID_ANY, 0, 0, 255);
+    transparency = new SliderControl(in, wxID_ANY, 0, 0, 255);
     transparency->SetMinSize(FromDIP(wxSize(120, -1)));
 #endif
     colours->Add(colour, label);
-    addLabel(colours, box, _("Transparency"));
+    addLabel(colours, in, _("Transparency"));
     // wxEXPAND and an alignment exclude each other: the column makes it wide
     colours->Add(transparency, 1, wxEXPAND | wxALL, gap);
     colour->Bind(wxEVT_COLOURPICKER_CHANGED,
@@ -53,14 +50,17 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
     transparency->Bind(wxEVT_SLIDER,
                        [this](wxCommandEvent&) { OnChanged(); });
   };
-  addColour(_("Color"), m_colourPicker, m_sTransparency);
+  addColour(_("Text Color"), m_colourPicker, m_sTransparency);
   addColour(_("Background"), m_colourPickerBG, m_sTransparencyBG);
-  scheme->Add(colours, 0, wxEXPAND);
-  contents->Add(scheme, 0, wxEXPAND | wxALL, gap);
+  contents->Add(colours, 0, wxEXPAND);
 
 #ifdef OWN_TITLE_ROW
-  // The numbers with their large buttons below each other, for a phone
-  wxFlexGridSizer* position = new wxFlexGridSizer(2, 0, 0);
+  // The numbers with their buttons below each other on a phone that is held
+  // upright, else beside each other to need less height
+  const wxRect screen = android_dialog::UsableScreen();
+  const bool wide = screen.width > screen.height &&
+                    screen.width > 30 * android_dialog::LineHeight();
+  wxFlexGridSizer* position = new wxFlexGridSizer(wide ? 4 : 2, 0, 0);
 #else
   wxFlexGridSizer* position = new wxFlexGridSizer(4, 0, 0);
 #endif
@@ -81,14 +81,28 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
   auto addButton = [&](wxSizer* sizer, const wxString& name,
                        std::function<void()> pressed) {
     wxButton* button = new wxButton(in, wxID_ANY, name);
-    // Not label: a vertical sizer does not accept its alignment
-    sizer->Add(button, sizer == contents ? wxSizerFlags().Border(wxALL, gap)
-                                         : label);
+    sizer->Add(button, label);
     button->Bind(wxEVT_BUTTON, [pressed](wxCommandEvent&) { pressed(); });
   };
+  const wxString layouts[] = {_("Horizontal"), _("Vertical")};
+  m_cLayout = new wxChoice(in, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2,
+                           layouts);
+  m_cLayout->SetSelection(0);
+  m_cLayout->Bind(wxEVT_CHOICE, [this](wxCommandEvent&) { OnChanged(); });
+  contents->Add(position, 0, wxEXPAND);
+#ifdef OWN_TITLE_ROW
+  // One line: the button says already that it is for the font
+  wxBoxSizer* look = new wxBoxSizer(wxHORIZONTAL);
+  addLabel(look, in, _("Layout"));
+  look->Add(m_cLayout, label);
+  addButton(look, _("Set Font"), [this]() { OnFont(); });
+  contents->Add(look, 0, wxEXPAND);
+#else
   addLabel(position, in, _("Font"));
   addButton(position, _("Set Font"), [this]() { OnFont(); });
-  contents->Add(position, 0, wxEXPAND);
+  addLabel(position, in, _("Layout"));
+  position->Add(m_cLayout, label);
+#endif
 
   wxBoxSizer* builtin = new wxBoxSizer(wxHORIZONTAL);
   addLabel(builtin, in, _("Display String"));
@@ -116,10 +130,13 @@ StatusbarPrefsDialogBase::StatusbarPrefsDialogBase(wxWindow* parent)
   ok->Realize();
   wxBoxSizer* outer = new wxBoxSizer(wxVERTICAL);
 #ifdef OWN_TITLE_ROW
-  addButton(contents, _("About Author"), [this]() { OnAboutAuthor(); });
+  // Also on the line of OK, to need less height
+  wxButton* about = new wxButton(this, wxID_ABOUT, _("About Author"));
+  about->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { OnAboutAuthor(); });
+  ok->Add(about);
   in->SetSizer(contents);
   outer->Add(m_page, 1, wxEXPAND);
-  // SetUpDialog moves it to the line of the resize corner
+  // SetUpDialog moves them to the line of the resize corner
   outer->Add(ok, 0, wxEXPAND);
 #else
   m_tDisplayString->SetMinSize(

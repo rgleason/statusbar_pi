@@ -65,13 +65,9 @@ msgstr "Wyświeltaany ciąg może zawierać formaty np: \"%03.0E\" nadając dłu
 msgid "Statusbar Information"
 msgstr "Informacja o pasku stanu"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Bieżący schemat kolorów"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Kolor"
+msgid "Text Color"
+msgstr "Kolor tekstu"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -164,3 +160,19 @@ msgstr "Kursywa"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Pogrubiona kursywa"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Układ"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Poziomy"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Pionowy"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "W układzie pionowym nowy wiersz zaczyna się tam, gdzie są co najmniej dwie spacje."

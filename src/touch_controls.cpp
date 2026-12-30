@@ -52,7 +52,7 @@ TouchSlider::TouchSlider(wxWindow* parent, wxWindowID id, int value, int min,
     : TouchControl(parent, id), m_value(value), m_min(min), m_max(max),
       m_start(0) {
   const int h = LineHeight();
-  SetMinSize(wxSize(5 * h, 8 * h / 5));
+  SetMinSize(wxSize(9 * h / 2, 7 * h / 5));
   Bind(wxEVT_PAINT, &TouchSlider::OnPaint, this);
   Bind(wxEVT_SIZE, [this](wxSizeEvent& event) {
     event.Skip();
@@ -67,7 +67,7 @@ TouchSlider::TouchSlider(wxWindow* parent, wxWindowID id, int value, int min,
       [this](const wxPoint& by) { MoveTo(m_start + by.x); }, []() {});
 }
 
-int TouchSlider::KnobWidth() const { return LineHeight(); }
+int TouchSlider::KnobWidth() const { return 4 * LineHeight() / 5; }
 
 void TouchSlider::SetValue(int value) {
   value = wxMax(m_min, wxMin(value, m_max));
@@ -101,7 +101,7 @@ void TouchSlider::OnPaint(wxPaintEvent&) {
   dc.SetBrush(wxBrush(wxColour(0, 0x78, 0xd7)));
   dc.DrawRoundedRectangle(0, (size.y - groove) / 2, x + knob / 2, groove,
                           groove / 2);
-  const int height = wxMin(size.y, 7 * h / 5);
+  const int height = wxMin(size.y, 6 * h / 5);
   dc.SetBrush(wxBrush(Mix(c.back, c.text, 0.75)));
   dc.DrawRoundedRectangle(x, (size.y - height) / 2, knob, height, h / 4);
 }
@@ -114,7 +114,7 @@ public:
       : TouchControl(parent, wxID_ANY), m_direction(direction),
         m_pressed(false) {
     const int h = LineHeight();
-    SetMinSize(wxSize(5 * h / 2, 2 * h));
+    SetMinSize(wxSize(2 * h, 8 * h / 5));
     Bind(wxEVT_PAINT, &Button::OnPaint, this);
     OnDrag(
         this,
@@ -146,7 +146,7 @@ private:
     dc.SetBrush(wxBrush(Mix(c.field, c.text, m_pressed ? 0.35 : 0.1)));
     dc.DrawRoundedRectangle(line / 2, line / 2, size.x - line, size.y - line,
                             h / 4);
-    const int length = h, thick = wxMax(2, h / 6);
+    const int length = 4 * h / 5, thick = wxMax(2, h / 6);
     const wxPoint middle(size.x / 2, size.y / 2);
     dc.SetPen(*wxTRANSPARENT_PEN);
     dc.SetBrush(wxBrush(c.text));
@@ -172,7 +172,7 @@ TouchNumber::TouchNumber(wxWindow* parent, wxWindowID id, int value, int min,
   // Room for the longest number
   const int width = wxMax(TextSize(wxString::Format("%d", min)).x,
                           TextSize(wxString::Format("%d", max)).x);
-  m_text->SetMinSize(wxSize(width + 3 * h / 2, 2 * h));
+  m_text->SetMinSize(wxSize(width + h, 8 * h / 5));
   m_more = new Button(this, 1);
   wxBoxSizer* sizer = new wxBoxSizer(wxHORIZONTAL);
   sizer->Add(m_less, 0, wxEXPAND);
@@ -250,7 +250,7 @@ ColourButton::ColourButton(wxWindow* parent, wxWindowID id,
                            const wxString& title)
     : TouchControl(parent, id), m_title(title), m_colour(*wxBLACK) {
   const int h = LineHeight();
-  SetMinSize(wxSize(7 * h / 2, 2 * h));
+  SetMinSize(wxSize(5 * h / 2, 8 * h / 5));
   Bind(wxEVT_PAINT, &ColourButton::OnPaint, this);
   // Later, not inside the handler of the touch: the dialog has its own events
   OnTap(this, [this]() { CallAfter([this]() { Choose(); }); });
@@ -281,8 +281,8 @@ void ColourButton::OnPaint(wxPaintEvent&) {
   dc.SetBrush(wxBrush(m_colour));
   dc.DrawRoundedRectangle(line / 2, line / 2, size.x - line, size.y - line,
                           h / 4);
-  const int arrow = h / 2;
-  const wxPoint tip(size.x - h, (size.y + arrow) / 2);
+  const int arrow = 2 * h / 5;
+  const wxPoint tip(size.x - 4 * h / 5, (size.y + arrow) / 2);
   const wxPoint points[] = {tip, wxPoint(tip.x - arrow, tip.y - arrow),
                             wxPoint(tip.x + arrow, tip.y - arrow)};
   const int light =

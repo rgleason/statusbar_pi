@@ -69,13 +69,9 @@ msgstr "Näyttö merkkijonoissa voi olla esim: \"%03.0E\" joka antaa aluksen pit
 msgid "Statusbar Information"
 msgstr "Statusbarin infomaatiota"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Nykyinen värimalli"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Väri"
+msgid "Text Color"
+msgstr "Tekstin väri"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Kursivoitu"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Lihavoitu kursiivi"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Asettelu"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Vaakasuora"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Pystysuora"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Pystysuorassa asettelussa uusi rivi alkaa kohdasta, jossa on vähintään kaksi välilyöntiä."

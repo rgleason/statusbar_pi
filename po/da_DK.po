@@ -53,13 +53,9 @@ msgstr ""
 msgid "Statusbar Information"
 msgstr "Statusbar oplysninger"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Aktuelt farveskema"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Farve"
+msgid "Text Color"
+msgstr "Tekstfarve"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -152,3 +148,19 @@ msgstr "Kursiv"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Fed kursiv"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Layout"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Vandret"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Lodret"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Med lodret layout begynder en ny linje, hvor der er to eller flere mellemrum."

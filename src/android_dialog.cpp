@@ -400,11 +400,15 @@ TitleRow* AddTitleRow(wxDialog* dialog, std::function<void()> changed) {
   outer->Add(contents, 1, wxEXPAND);
 
   // OK, Cancel and Apply share a low line with the resize corner
-  bottom->AddStretchSpacer(1);
   const size_t count = contents->GetItemCount();
   wxSizerItem* last = count ? contents->GetItem(count - 1) : NULL;
   wxSizer* buttons =
       last ? wxDynamicCast(last->GetSizer(), wxStdDialogButtonSizer) : NULL;
+  // About at the left, the others at the right
+  wxWindow* about = buttons ? dialog->FindWindow(wxID_ABOUT) : NULL;
+  if (about && buttons->Detach(about))
+    bottom->Add(about, 0, wxALIGN_CENTER_VERTICAL | wxALL, 2);
+  bottom->AddStretchSpacer(1);
   if (buttons) {
     // Without their own sizer, which can give them less room than they need
     for (int id : {wxID_OK, wxID_CANCEL, wxID_APPLY}) {
@@ -466,6 +470,8 @@ wxSize TouchSize(const wxString& text) {
 
 int ScrollBarWidth() { return LineHeight() * 6 / 5; }
 
+int ScrollBarHeight() { return LineHeight() * 2 / 3; }
+
 void OnTap(wxWindow* window, std::function<void()> tapped) {
   // A touch that ends about where it began: a finger is not as steady as a
   // stylus
@@ -521,11 +527,11 @@ wxString ScrollBarCss(const wxColour& back, const wxColour& handle) {
   css << "QScrollBar:vertical { border: 0px; background: " << Css(back)
       << "; width: " << width << "px; margin: 0px; }"
       << "QScrollBar:horizontal { border: 0px; background: " << Css(back)
-      << "; height: " << width << "px; margin: 0px; }"
+      << "; height: " << ScrollBarHeight() << "px; margin: 0px; }"
       << "QScrollBar::handle:vertical { background: " << Css(handle)
       << "; min-height: " << 3 * h << "px; border-radius: " << h / 3 << "px; }"
       << "QScrollBar::handle:horizontal { background: " << Css(handle)
-      << "; min-width: " << 3 * h << "px; border-radius: " << h / 3 << "px; }"
+      << "; min-width: " << 3 * h << "px; border-radius: " << h / 4 << "px; }"
       << "QScrollBar::add-line, QScrollBar::sub-line { width: 0px;"
       << " height: 0px; border: 0px; }";
   return css;
@@ -704,12 +710,12 @@ void ScrolledPage::FitContents() {
   if (m_busy || !m_contents->GetSizer() || room.x <= 1 || room.y <= 1) return;
   m_busy = true;
   const wxSize need = m_contents->GetSizer()->CalcMin();
-  const int bar = ScrollBarWidth();
+  const int bar = ScrollBarWidth(), low = ScrollBarHeight();
   bool vertical = need.y > room.y;
   const bool horizontal = need.x > room.x - (vertical ? bar : 0);
-  if (horizontal && need.y > room.y - bar) vertical = true;
+  if (horizontal && need.y > room.y - low) vertical = true;
   const wxSize shown(wxMax(1, room.x - (vertical ? bar : 0)),
-                     wxMax(1, room.y - (horizontal ? bar : 0)));
+                     wxMax(1, room.y - (horizontal ? low : 0)));
   m_view->SetSize(0, 0, shown.x, shown.y);
   const wxSize all(wxMax(need.x, shown.x), wxMax(need.y, shown.y));
   m_contents->SetSize(all);
@@ -720,7 +726,7 @@ void ScrolledPage::FitContents() {
     m_vertical->SetRange(all.y, shown.y);
   }
   if (horizontal) {
-    m_horizontal->SetSize(0, shown.y, shown.x, bar);
+    m_horizontal->SetSize(0, shown.y, shown.x, low);
     m_horizontal->SetRange(all.x, shown.x);
   }
   m_vertical->Show(vertical);
@@ -982,6 +988,8 @@ void SetTouchSizes(wxWindow* window) {
       size.IncTo(wxSize(2 * h, 2 * h));
     } else if (wxDynamicCast(child, wxButton)) {
       size = TouchSize(child->GetLabel());
+      // Those on the line of the resize corner, which should be low
+      if (child->GetParent()->IsTopLevel()) size.y = 7 * h / 5;
     } else if (wxSpinCtrl* spin = wxDynamicCast(child, wxSpinCtrl)) {
       // As narrow as the largest number and the arrows allow
       size = TouchSize(wxString::Format("%d", spin->GetMax())) +
@@ -993,7 +1001,7 @@ void SetTouchSizes(wxWindow* window) {
              wxSize(2 * h, 0);
     } else if (wxDynamicCast(child, wxTextCtrl)) {
       size = TouchSize("000000000000");
-      if (child->HasFlag(wxTE_MULTILINE)) size.y = 5 * h;
+      if (child->HasFlag(wxTE_MULTILINE)) size.y = 7 * h / 2;
     } else if (dynamic_cast<wxPickerBase*>(child)) {
       // The button inside it shows the font: its name can be long
       SetTouchSizes(child);

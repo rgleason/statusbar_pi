@@ -75,6 +75,7 @@ void StatusbarPrefsDialog::LoadConfig()
 
     // ChangeValue: no event, or the half loaded dialog would be saved
     m_tDisplayString->ChangeValue(c.DisplayString);
+    m_cLayout->SetSelection(c.vertical ? 1 : 0);
 }
 
 void StatusbarPrefsDialog::OnChanged()
@@ -103,6 +104,7 @@ void StatusbarPrefsDialog::SaveConfig()
         c.font.SetPointSize(MIN_FONT_SIZE);
 
     c.DisplayString = m_tDisplayString->GetValue();
+    c.vertical = m_cLayout->GetSelection() == 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -290,7 +292,7 @@ void StatusbarPrefsDialog::OnBuiltinString( int selection )
 
 void StatusbarPrefsDialog::OnDisplayStringInfo()
 {
-    const wxString text = _("\
+    wxString text = _("\
 Display String can include formats eg: \"%03.0E\" gives ship longitude \
 the format specifier 03.0 gives how many places to round to, and to use leading 0's etc..\n\
 The following are formats:\n\
@@ -305,6 +307,8 @@ The following are formats:\n\
 %f frames rendered per second\n\
 %d Date    %t Time    %z Time Zone\n\
 %% print a percent");
+    text += "\n" + wxString(_("With the vertical layout, a new line starts \
+wherever there are two or more spaces."));
 #ifdef OWN_TITLE_ROW
     android_dialog::ShowText(this, _("Statusbar Information"), text);
 #else
@@ -378,6 +382,40 @@ static std::vector<DisplayItem> ParseDisplayString(const wxString &s)
     }
     items.push_back(plain);
     return items;
+}
+
+// Vertical layout: two or more spaces separate the groups of the text. Only
+// those of the display string itself, not those that a value is padded with.
+static const wxUniChar GroupEnd(1);
+
+static wxString MarkGroups(const wxString &s)
+{
+    wxString marked;
+    for(size_t i = 0; i < s.length();) {
+        size_t end = i;
+        while(end < s.length() && s[end] == ' ')
+            end++;
+        if(end - i >= 2) {
+            marked += GroupEnd;
+            i = end;
+        } else
+            marked += s[i++];
+    }
+    return marked;
+}
+
+// A new line for each mark, but no empty ones beside other line ends
+static wxString SplitGroups(const wxString &s)
+{
+    wxString lines;
+    for(size_t i = 0; i < s.length(); i++) {
+        if(s[i] != GroupEnd)
+            lines += s[i];
+        else if(!lines.empty() && lines.Last() != '\n' &&
+                i + 1 < s.length() && s[i + 1] != '\n' && s[i + 1] != GroupEnd)
+            lines += '\n';
+    }
+    return lines;
 }
 
 // Format a value, rounded to the decimals asked for
@@ -474,7 +512,9 @@ wxString statusbar_pi::StatusString(PlugIn_ViewPort *vp)
         const wxString degree = wxString::FromUTF8("\xC2\xB0");
 
         switch(item.code) {
-        case 0: outputtext += item.text; break;
+        case 0:
+            outputtext += m_config.vertical ? MarkGroups(item.text) : item.text;
+            break;
 
         case 'A': outputtext += FormatValue(item, shiplat.degrees); break;
         case 'B': outputtext += FormatValue(item, shiplat.minutes); break;
@@ -560,7 +600,7 @@ wxString statusbar_pi::StatusString(PlugIn_ViewPort *vp)
         }
     }
 
-    return outputtext;
+    return m_config.vertical ? SplitGroups(outputtext) : outputtext;
 }
 
 bool statusbar_pi::RenderOverlay(wxDC &dc, PlugIn_ViewPort *vp)
@@ -968,6 +1008,7 @@ bool statusbar_pi::LoadConfig(void)
     c.font = wxFont(fontsize, wxFONTFAMILY_DEFAULT, (wxFontStyle)fontstyle, (wxFontWeight)fontweight, false, fontfacename);
 
     pConf->Read( "DisplayString", &c.DisplayString, DefaultString );
+    pConf->Read( "Vertical", &c.vertical, false );
 
     return true;
 }
@@ -1003,6 +1044,7 @@ bool statusbar_pi::SaveConfig(void)
     pConf->Write( "FontFaceName", c.font.GetFaceName() );
 
     pConf->Write( "DisplayString", c.DisplayString );
+    pConf->Write( "Vertical", c.vertical );
 
 	return true;
 }

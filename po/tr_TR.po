@@ -64,13 +64,9 @@ msgstr "Ayrırım Gösterimi şu şekillerde olabilir: \"%03.0E\" Teknenin enlem
 msgid "Statusbar Information"
 msgstr "Durum Çubuğu Bilgisi"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Kullanılan Renk TAblosu"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Renk"
+msgid "Text Color"
+msgstr "Metin rengi"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -163,3 +159,19 @@ msgstr "İtalik"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Kalın italik"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Düzen"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Yatay"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Dikey"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Dikey düzende, iki veya daha fazla boşluk olan yerde yeni satır başlar."

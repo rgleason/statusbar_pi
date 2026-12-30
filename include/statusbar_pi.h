@@ -53,6 +53,7 @@ struct StatusbarConfig
     wxFont font;
 
     wxString DisplayString;
+    bool vertical;      // each group of the text on its own line
 };
 
 class statusbar_pi;

@@ -47,6 +47,7 @@ protected:
   SliderControl* m_sTransparencyBG;
   NumberControl* m_sXPosition;
   NumberControl* m_sYPosition;
+  wxChoice* m_cLayout;  // 0 horizontal, 1 vertical
   wxChoice* m_cBuiltinString;
   wxTextCtrl* m_tDisplayString;
 

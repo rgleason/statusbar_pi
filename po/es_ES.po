@@ -69,13 +69,9 @@ msgstr "Display String puede incluir formatos ej. \"%03.0E\" daría la eslora co
 msgid "Statusbar Information"
 msgstr "Información de Status Bar"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Configuración actual de colores"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Color"
+msgid "Text Color"
+msgstr "Color del texto"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Cursiva"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Negrita cursiva"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Disposición"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Vertical"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Con la disposición vertical, empieza una línea nueva donde hay dos o más espacios."

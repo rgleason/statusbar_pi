@@ -75,6 +75,13 @@ The formatting and values available to the user are listed below under
 Under preferences the user can select font, font color and size as well
 as transparency.
 
+=== Layout
+
+*Horizontal* shows the text as it is written in the Display String.
+*Vertical* starts a new line wherever the Display String has two or more
+spaces, so that the values are below each other. A `\n` in the Display
+String starts a new line in both.
+
 === Select Dropdown
 
 Used to control the Appearance of the data. There are three *Select*

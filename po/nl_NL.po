@@ -67,13 +67,9 @@ msgstr "De weergavestring kan worden opgemaakt, bijvoorbeeld: \"%03.0E\" geeft d
 msgid "Statusbar Information"
 msgstr "StatusBalk informatie"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Huidige kleurenschema"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Kleur"
+msgid "Text Color"
+msgstr "Tekstkleur"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -166,3 +162,19 @@ msgstr "Cursief"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Vet cursief"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Indeling"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Horizontaal"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Verticaal"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Bij de verticale indeling begint een nieuwe regel waar twee of meer spaties staan."

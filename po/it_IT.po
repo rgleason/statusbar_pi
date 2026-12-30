@@ -69,13 +69,9 @@ msgstr "La Stringa di Visualizzazione può includere i formati, ad esempio: \"%0
 msgid "Statusbar Information"
 msgstr "Informazioni Barra di stato"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Combinazione di colori corrente"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Colore"
+msgid "Text Color"
+msgstr "Colore del testo"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -168,3 +164,19 @@ msgstr "Corsivo"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Grassetto corsivo"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Disposizione"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Orizzontale"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Verticale"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Con la disposizione verticale, una nuova riga inizia dove ci sono due o più spazi."

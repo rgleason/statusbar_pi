@@ -68,13 +68,9 @@ msgstr "Die Zeichenfolge für die Anzeige enthält Formatierer: \"%03.0E\" gibt 
 msgid "Statusbar Information"
 msgstr "Statusleisten information"
 
-#: src/StatusbarUI.cpp:22
-msgid "Current Color Scheme"
-msgstr "Aktuelle Farbschema"
-
 #: src/StatusbarUI.cpp:35
-msgid "Color"
-msgstr "Farbe"
+msgid "Text Color"
+msgstr "Textfarbe"
 
 #: src/StatusbarUI.cpp:42 src/StatusbarUI.cpp:61
 msgid "Transparency"
@@ -167,3 +163,19 @@ msgstr "Kursiv"
 #: src/touch_controls.cpp
 msgid "Bold italic"
 msgstr "Fett kursiv"
+
+#: src/StatusbarUI.cpp
+msgid "Layout"
+msgstr "Anordnung"
+
+#: src/StatusbarUI.cpp
+msgid "Horizontal"
+msgstr "Waagerecht"
+
+#: src/StatusbarUI.cpp
+msgid "Vertical"
+msgstr "Senkrecht"
+
+#: src/statusbar_pi.cpp
+msgid "With the vertical layout, a new line starts wherever there are two or more spaces."
+msgstr "Bei senkrechter Anordnung beginnt überall dort eine neue Zeile, wo zwei oder mehr Leerzeichen stehen."
