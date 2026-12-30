@@ -70,7 +70,7 @@ set(LONG_DESCRIPTION "The builtin status bar (disable from the User Interface ta
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "1")
-set(VERSION_PATCH "21")
+set(VERSION_PATCH "22")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE  "30/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
@@ -175,6 +175,7 @@ SET(SRCS
     src/dim_dialog.cpp
     src/android_dialog.cpp
     src/touch_controls.cpp
+    src/canvas_touch.cpp
 )
 
 

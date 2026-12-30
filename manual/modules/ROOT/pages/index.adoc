@@ -75,6 +75,16 @@ The formatting and values available to the user are listed below under
 Under preferences the user can select font, font color and size as well
 as transparency.
 
+=== Moving the status bar
+
+At the upper right end of the status bar are two small icons.
+
+* The three lines open these Preferences.
+* The round dot moves the status bar: drag it with the mouse or a finger. On
+a touch screen you can also tap the dot, which becomes a ring, and then tap
+the place where it should go. Placed on top of the chart bar, the status bar
+follows the height of the chart bar.
+
 === Layout
 
 *Horizontal* shows the text as it is written in the Display String.

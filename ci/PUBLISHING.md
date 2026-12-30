@@ -52,6 +52,11 @@ To build and check without uploading anything, trigger a pipeline with
 
 ## Building only some platforms
 
+In this plugin a push to a branch other than master builds only Android arm64 and
+Windows x64, and uploads those two as the alpha (`build_all` workflow). Everything is
+built for a beta tag and for the release from master. To build another platform before
+that, use the parameter below.
+
 Trigger a pipeline (any branch) with the parameter `only` set to one or more words.
 Only the build jobs whose names contain one of the words run, in the `selected`
 workflow; the others stop at their first step. Nothing is staged, uploaded or released.

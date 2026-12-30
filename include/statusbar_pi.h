@@ -38,6 +38,7 @@
 #include <wx/fileconf.h>
 #include "ocpn_plugin.h"
 #include "defs.h"
+#include "canvas_touch.h"
 
 #define STATUSBAR_TOOL_POSITION -1          // Request default positioning of toolbar tool
 
@@ -119,6 +120,12 @@ public:
     void SetPositionFixEx(PlugIn_Position_Fix_Ex &pfix);
     void ShowPreferencesDialog( wxWindow* parent );
     void SetColorScheme(PI_ColorScheme cs);
+    bool MouseEventHook(wxMouseEvent &event) override;
+
+    // The two icons at the upper right end of the status bar: a menu that opens
+    // the preferences, and a dot to drag the status bar with. In pixels of the
+    // chart, for a chart of this size; always inside it.
+    wxRect IconArea(const wxSize &chart) const;
 
     // redraw every chart canvas
     void RefreshCanvases();
@@ -133,6 +140,16 @@ private:
     const wxImage &TextImage(const wxString &text, const wxFont &font,
                              const wxColour &color);
 
+    enum Icon { NO_ICON, MENU_ICON, DOT_ICON };
+    Icon IconAt(const wxPoint &at, const wxSize &chart) const;
+    // Mouse or finger, in coordinates of the window of the chart
+    bool Press(wxWindow *canvas, const wxPoint &at);
+    void Move(const wxPoint &at);
+    void Release();
+    void MoveBar(const wxPoint &topright);      // in pixels of the chart
+    wxPoint BarPosition(const wxSize &chart) const;
+    const wxImage &IconImage(const wxColour &color, const wxColour &back);
+
     bool LoadConfig( void );
     bool SaveConfig( void );
 
@@ -143,6 +160,20 @@ private:
     wxStopWatch m_LastRefresh;      // time since the last render
     bool m_bRendered;
     wxTimer m_TimeRefreshTimer, m_DateRefreshTimer, m_CursorRefreshTimer;
+
+    wxSize m_barSize;           // as it was drawn last, 0 if it was not
+    wxSize m_iconSize;          // of one icon with the space around it
+    Icon m_pressed;             // what the mouse or finger holds now
+    bool m_moved;
+    bool m_placing;             // the dot was tapped: the next tap moves the bar
+    wxWindow *m_pressCanvas;
+    wxPoint m_pressAt, m_barAt; // when it was pressed: there, and the upper right
+                                // corner of the status bar, in pixels of the chart
+    wxLongLong m_released;
+    wxTimer m_PlaceTimer;
+    std::unique_ptr<CanvasTouch> m_touch;
+    wxImage m_iconImage;
+    wxString m_iconKey;
 
     StatusbarPrefsDialog *m_PreferencesDialog;
 

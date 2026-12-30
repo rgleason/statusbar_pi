@@ -40,6 +40,8 @@
 #include "scheme_colors.h"
 
 #include <cmath>
+#include <cstdlib>
+#include <cstring>
 #include <limits>
 #include <vector>
 
@@ -120,6 +122,8 @@ void StatusbarPrefsDialog::SaveConfig()
 statusbar_pi::statusbar_pi(void *ppimgr)
     :opencpn_plugin_118(ppimgr),
      m_bRendered(false),
+     m_pressed(NO_ICON), m_moved(false), m_placing(false),
+     m_pressCanvas(nullptr), m_released(0),
      m_PreferencesDialog(nullptr),
      m_cursor_lat(NAN), m_cursor_lon(NAN),
      m_ColorScheme(PI_GLOBAL_COLOR_SCHEME_RGB),
@@ -134,6 +138,10 @@ statusbar_pi::statusbar_pi(void *ppimgr)
     m_TimeRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
     m_DateRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
     m_CursorRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
+    m_PlaceTimer.Bind(wxEVT_TIMER, [this](wxTimerEvent &) {
+        m_placing = false;
+        RefreshCanvases();
+    });
 }
 
 statusbar_pi::~statusbar_pi()
@@ -151,18 +159,29 @@ int statusbar_pi::Init(void)
     m_ColorScheme = PI_GLOBAL_COLOR_SCHEME_RGB;
     LoadConfig();
 
+    CanvasTouch::Handler touch;
+    touch.press = [this](wxWindow *canvas, const wxPoint &at) { return Press(canvas, at); };
+    touch.move = [this](const wxPoint &at) { Move(at); };
+    touch.release = [this]() { Release(); };
+    m_touch.reset(new CanvasTouch(touch));
+
     return (WANTS_OVERLAY_CALLBACK    |
             WANTS_OPENGL_OVERLAY_CALLBACK    |
             WANTS_CURSOR_LATLON       |
             WANTS_CONFIG              |
 //            WANTS_NMEA_SENTENCES |
             WANTS_NMEA_EVENTS |
+            WANTS_MOUSE_EVENTS |
             WANTS_PREFERENCES
             );
 }
 
 bool statusbar_pi::DeInit(void)
 {
+    m_touch.reset();
+    m_PlaceTimer.Stop();
+    m_pressed = NO_ICON;
+    m_placing = false;
     m_TimeRefreshTimer.Stop();
     m_DateRefreshTimer.Stop();
     m_CursorRefreshTimer.Stop();
@@ -697,6 +716,18 @@ static wxSize TextLines(wxDC &dc, const wxString &text, bool draw = false,
     return size;
 }
 
+// The height of a line of text in the dialogs, to make the icons large enough for
+// a finger. 0 with a mouse.
+static int TouchLine()
+{
+#ifdef OWN_TITLE_ROW
+    return android_dialog::LineHeight();
+#else
+    wxWindow *canvas = GetOCPNCanvasWindow();
+    return canvas && IsTouchInterface_PlugIn() ? canvas->GetCharHeight() : 0;
+#endif
+}
+
 // How much larger than wxWidgets would draw this font it has to be, so that a
 // point is 1/72 of an inch on the screen that OpenCPN is on.
 static double TextScale(wxDC &dc, const wxFont &font, bool gl)
@@ -790,9 +821,18 @@ const wxImage &statusbar_pi::TextImage(const wxString &text, const wxFont &font,
 
 #ifndef USE_ANDROID_GLES2
 // The text on its background, both with their transparency, in one image
-static wxImage OnBackground(const wxImage &text, const wxColour &back)
+static wxImage OnBackground(const wxImage &text, const wxColour &back, const wxSize &size)
 {
-    wxImage image = text.Copy();
+    // The background is wider than the text
+    wxImage image(size.x, size.y);
+    image.SetAlpha((unsigned char *)calloc(size.x, size.y));
+    const int copy = wxMin(size.x, text.GetWidth());
+    for(int y = 0; y < wxMin(size.y, text.GetHeight()); y++) {
+        memcpy(image.GetData() + 3 * y * size.x,
+               text.GetData() + 3 * y * text.GetWidth(), 3 * copy);
+        memcpy(image.GetAlpha() + y * size.x,
+               text.GetAlpha() + y * text.GetWidth(), copy);
+    }
     const int n = image.GetWidth() * image.GetHeight();
     unsigned char *rgb = image.GetData(), *alpha = image.GetAlpha();
     const int under[3] = {back.Red(), back.Green(), back.Blue()};
@@ -856,6 +896,8 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
     m_LastRefresh.Start();
     m_bRendered = true;
 
+    m_barSize = wxSize(0, 0);
+
     wxString outputtext = StatusString(vp);
     if(outputtext.empty())
         return;
@@ -883,9 +925,42 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
     if(size.x <= 0 || size.y <= 0)
         return;
 
+    // Room for the icons at the end of the first line
+    wxSize line;
+    {
+        const wxString first = outputtext.BeforeFirst('\n');
+        const wxString measured = first.empty() ? wxString("0") : first;
+        if(wdc)
+            line = wdc->GetTextExtent(measured);
+        else {
+            wxBitmap pixel(1, 1);
+            wxMemoryDC mdc(pixel);
+            mdc.SetFont(font);
+            line = mdc.GetTextExtent(measured);
+        }
+        if(first.empty())
+            line.x = 0;
+    }
+    m_iconSize = wxSize(wxMax(line.y, TouchLine() * 8 / 5), line.y);
+    size.x = wxMax(size.x, line.x + line.y / 4 + 2 * m_iconSize.x);
+    m_barSize = size;
+
     // the canvas being drawn, which is not always the main one
-    const int px = c.XPosition;
-    const int py = vp->pix_height - GetYPosition() - size.y;
+    const wxSize chart(vp->pix_width, vp->pix_height);
+    const wxPoint position = BarPosition(chart);
+    const int px = position.x, py = position.y;
+
+    const wxPoint icons = IconArea(chart).GetPosition();
+    // They are over the text if the end of the status bar is not on the chart
+    const bool over = icons.x < px + size.x - 2 * m_iconSize.x || icons.y != py;
+    const wxImage &iconImage =
+        IconImage(c.color, over ? wxColour(c.bgcolor.Red(), c.bgcolor.Green(),
+                                           c.bgcolor.Blue(), wxMax(c.bgcolor.Alpha(), 200))
+                                : wxColour(0, 0, 0, 0));
+
+    if(m_touch)
+        for(int i = 0; i < GetCanvasCount(); i++)
+            m_touch->Watch(GetCanvasByIndex(i));
 
     if(!wdc) {
 #ifdef USE_ANDROID_GLES2
@@ -896,10 +971,12 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
         }
         if(c.color.Alpha())
             DrawImageGLES(dc, m_textImage, px, py, vp);
+        DrawImageGLES(dc, iconImage, icons.x, icons.y, vp);
 #else
         if(c.color.Alpha() || c.bgcolor.Alpha())
-            dc.DrawBitmap(wxBitmap(OnBackground(m_textImage, c.bgcolor), 32),
+            dc.DrawBitmap(wxBitmap(OnBackground(m_textImage, c.bgcolor, size), 32),
                           px, py, true);
+        dc.DrawBitmap(wxBitmap(iconImage, 32), icons.x, icons.y, true);
 #endif
         return;
     }
@@ -926,6 +1003,225 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
     } else if(c.color.Alpha())
         wdc->DrawBitmap(wxBitmap(TextImage(outputtext, font, c.color), 32),
                         px, py, true);
+    wdc->DrawBitmap(wxBitmap(iconImage, 32), icons.x, icons.y, true);
+}
+
+wxPoint statusbar_pi::BarPosition(const wxSize &chart) const
+{
+    return wxPoint(m_config.XPosition,
+                   chart.y - GetYPosition() - m_barSize.y);
+}
+
+wxRect statusbar_pi::IconArea(const wxSize &chart) const
+{
+    const wxPoint bar = BarPosition(chart);
+    const wxSize size(2 * m_iconSize.x, m_iconSize.y);
+    // Inside the chart, also if the status bar is not
+    return wxRect(wxPoint(wxMax(0, wxMin(bar.x + m_barSize.x, chart.x) - size.x),
+                          wxMax(0, wxMin(bar.y, chart.y - size.y))), size);
+}
+
+statusbar_pi::Icon statusbar_pi::IconAt(const wxPoint &at, const wxSize &chart) const
+{
+    if(m_barSize.x <= 0)
+        return NO_ICON;
+    const wxRect area = IconArea(chart);
+    wxRect hit = area;
+    const int finger = TouchLine() * 2;
+    if(finger)
+        hit.Inflate(finger / 6, wxMax(0, (finger - hit.height + 1) / 2));
+    if(!hit.Contains(at))
+        return NO_ICON;
+    return at.x < area.x + area.width / 2 ? MENU_ICON : DOT_ICON;
+}
+
+const wxImage &statusbar_pi::IconImage(const wxColour &color, const wxColour &back)
+{
+    // Also visible when the text is not
+    const int opaque = wxMax((int)color.Alpha(), 128);
+    const wxString key = wxString::Format("%d %d %d %u %u", m_iconSize.x, m_iconSize.y,
+        (int)m_placing, (unsigned)color.GetRGBA(), (unsigned)back.GetRGBA());
+    if(m_iconImage.IsOk() && key == m_iconKey)
+        return m_iconImage;
+    m_iconKey = key;
+
+    const int w = 2 * m_iconSize.x, h = m_iconSize.y;
+    const double unit = wxMin(m_iconSize.x, m_iconSize.y);
+    auto inside = [&](double x, double y) {
+        y -= h / 2.;
+        if(x < m_iconSize.x) {
+            // three lines
+            x -= m_iconSize.x / 2.;
+            const double row = fabs(y) < unit * .12 ? fabs(y) : fabs(fabs(y) - unit * .24);
+            return fabs(x) < unit * .32 && row < unit * .05;
+        }
+        x -= m_iconSize.x * 1.5;
+        const double radius = sqrt(x * x + y * y);
+        // a larger ring while it waits for the place
+        return m_placing ? radius < unit * .46 && radius > unit * .3 : radius < unit * .27;
+    };
+
+    wxImage image(w, h);
+    unsigned char *alpha = (unsigned char *)malloc(w * h);
+    for(int i = 0; i < w * h; i++) {
+        int covered = 0;        // of 16 points in this pixel: smooth edges
+        for(int k = 0; k < 16; k++)
+            covered += inside(i % w + (k % 4 + .5) / 4, i / w + (k / 4 + .5) / 4);
+        const int over = covered * opaque * 255 / 16;
+        const int below = back.Alpha() * (255 * 255 - over) / 255;
+        const int all = over + below;
+        image.SetRGB(i % w, i / w,
+                     all ? (color.Red() * (double)over + back.Red() * (double)below) / all : 0,
+                     all ? (color.Green() * (double)over + back.Green() * (double)below) / all : 0,
+                     all ? (color.Blue() * (double)over + back.Blue() * (double)below) / all : 0);
+        alpha[i] = (all + 127) / 255;
+    }
+    image.SetAlpha(alpha);      // image takes ownership
+    m_iconImage = image;
+    return m_iconImage;
+}
+
+// Mouse positions are not in the pixels of the chart on these systems, if the
+// screen is scaled
+static double ChartScale(wxWindow *canvas)
+{
+#if defined(__WXOSX__) || defined(__WXGTK3__)
+    return canvas->GetContentScaleFactor();
+#else
+    wxUnusedVar(canvas);
+    return 1;
+#endif
+}
+
+static wxPoint ChartPoint(wxWindow *canvas, const wxPoint &at)
+{
+    const double scale = ChartScale(canvas);
+    return wxPoint(wxRound(at.x * scale), wxRound(at.y * scale));
+}
+
+static wxSize ChartSize(wxWindow *canvas)
+{
+    const wxPoint size = ChartPoint(canvas, wxPoint(canvas->GetClientSize().x,
+                                                    canvas->GetClientSize().y));
+    return wxSize(size.x, size.y);
+}
+
+bool statusbar_pi::Press(wxWindow *canvas, const wxPoint &at)
+{
+    if(m_PreferencesDialog)
+        return false;
+    const wxPoint point = ChartPoint(canvas, at);
+    const wxSize chart = ChartSize(canvas);
+    const Icon icon = IconAt(point, chart);
+    if(icon == NO_ICON && !m_placing)
+        return false;
+    m_pressed = NO_ICON;
+    // One touch can arrive twice, as a touch and as a mouse click
+    if(wxGetLocalTimeMillis() - m_released < (TouchLine() ? 300 : 0))
+        return true;
+
+    m_pressCanvas = canvas;
+    m_pressed = icon;
+    m_pressAt = point;
+    // From where its icons are, also when the rest is not on the chart: then the
+    // dot stays under the mouse or finger
+    const wxRect area = IconArea(chart);
+    m_barAt = wxPoint(area.x + area.width, area.y);
+    m_moved = false;
+    if(m_placing && icon == NO_ICON) {
+        // Put the dot here, and let it follow
+        const wxPoint dot(area.x + 3 * area.width / 4, area.y + area.height / 2);
+        m_pressed = DOT_ICON;
+        m_moved = true;
+        m_barAt += point - dot;
+        MoveBar(m_barAt);
+    }
+    return true;
+}
+
+void statusbar_pi::Move(const wxPoint &at)
+{
+    if(m_pressed == NO_ICON)
+        return;
+    const wxPoint by = ChartPoint(m_pressCanvas, at) - m_pressAt;
+    // A click or a tap is not always quite steady
+    const int slop = wxMax(3, TouchLine() / 2);
+    if(abs(by.x) > slop || abs(by.y) > slop)
+        m_moved = true;
+    if(m_moved && m_pressed == DOT_ICON)
+        MoveBar(m_barAt + by);
+}
+
+void statusbar_pi::Release()
+{
+    const Icon icon = m_pressed;
+    m_pressed = NO_ICON;
+    m_released = wxGetLocalTimeMillis();
+    if(icon == MENU_ICON && !m_moved) {
+        // Later, not inside the event of the chart: the dialog has its own
+        CallAfter([this]() { ShowPreferencesDialog(GetOCPNCanvasWindow()); });
+    } else if(icon == DOT_ICON) {
+        const bool wasPlacing = m_placing;
+        m_placing = false;
+        m_PlaceTimer.Stop();
+        if(m_moved)
+            SaveConfig();
+        else if(!wasPlacing && TouchLine()) {
+            // A tap: the next one shows where to put the status bar
+            m_placing = true;
+            m_PlaceTimer.StartOnce(10000);
+        }
+        RefreshCanvases();
+    }
+}
+
+void statusbar_pi::MoveBar(const wxPoint &topright)
+{
+    // The width changes with the text, also during the drag
+    wxPoint topleft(topright.x - m_barSize.x, topright.y);
+    const wxSize chart = ChartSize(m_pressCanvas);
+    // The end with the icons stays on the chart, and all of it if it fits. Not
+    // less than the preferences allow.
+    const int left = wxMax(-1000, wxMin(0, chart.x - m_barSize.x));
+    topleft.x = wxMax(left, wxMin(topleft.x, wxMax(0, chart.x - m_barSize.x)));
+    topleft.y = wxMax(0, wxMin(topleft.y, wxMax(0, chart.y - m_barSize.y)));
+    m_config.XPosition = topleft.x;
+    m_config.YPosition = chart.y - topleft.y - m_barSize.y;
+    // On top of the chart bar: follow its height again
+    if(abs(m_config.YPosition - GetChartbarHeight()) <= m_iconSize.y / 4)
+        m_config.YPosition = AUTOMATIC_POSITION;
+    RefreshCanvases();
+}
+
+bool statusbar_pi::MouseEventHook(wxMouseEvent &event)
+{
+    wxWindow *canvas = wxDynamicCast(event.GetEventObject(), wxWindow);
+    if(!canvas)
+        return false;
+    const wxPoint at = event.GetPosition();
+    if(event.LeftDown() || event.LeftDClick())
+        return Press(canvas, at);
+    if(m_pressed != NO_ICON) {
+        if(event.Leaving())
+            return true;        // still held: the drag goes on
+        if(event.LeftUp() || !event.LeftIsDown())
+            Release();          // or it was released outside of the chart
+        else
+            Move(at);
+        return true;
+    }
+    if(event.LeftUp() && wxGetLocalTimeMillis() - m_released < 300 &&
+       IconAt(ChartPoint(canvas, at), ChartSize(canvas)) != NO_ICON)
+        return true;            // the second one of the same touch
+#ifndef __OCPN__ANDROID__
+    // OpenCPN sets its own cursor again with the next movement
+    if(event.Moving()) {
+        const Icon icon = IconAt(ChartPoint(canvas, at), ChartSize(canvas));
+        if(icon != NO_ICON)
+            canvas->SetCursor(wxCursor(icon == DOT_ICON ? wxCURSOR_SIZING : wxCURSOR_HAND));
+    }
+#endif
+    return false;
 }
 
 void statusbar_pi::RefreshCanvases()
