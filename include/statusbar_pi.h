@@ -30,6 +30,7 @@
 #include <wx/wx.h>
 #include <wx/stopwatch.h>
 #include <wx/timer.h>
+#include <wx/weakref.h>
 
 #include "version.h"
 
@@ -61,13 +62,12 @@ class statusbar_pi;
 class StatusbarPrefsDialog : public StatusbarPrefsDialogBase
 {
 public:
-    StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &_statusbar_pi )
-        : StatusbarPrefsDialogBase( parent ),
-          m_statusbar_pi(_statusbar_pi), m_automaticY(false), m_shownY(0)
-        { }
+    StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &plugin );
 
     void LoadConfig();
     void SaveConfig();
+    // The plugin has stopped, but this window can not be deleted yet
+    void Abandon() { m_statusbar_pi = nullptr; }
 
     using StatusbarPrefsDialogBase::SetUp;
     using StatusbarPrefsDialogBase::SetSchemeColours;
@@ -80,7 +80,9 @@ protected:
     void OnAboutAuthor() override;
 
 private:
-    statusbar_pi &m_statusbar_pi;
+    void Finish();
+
+    statusbar_pi *m_statusbar_pi;
     bool m_automaticY;      // the position follows OpenCPN's chart bar
     int m_shownY;
 };
@@ -119,6 +121,7 @@ public:
     void SetCursorLatLon(double lat, double lon);
     void SetPositionFixEx(PlugIn_Position_Fix_Ex &pfix);
     void ShowPreferencesDialog( wxWindow* parent );
+    void PreferencesClosed();
     void SetColorScheme(PI_ColorScheme cs);
     bool MouseEventHook(wxMouseEvent &event) override;
 
@@ -175,7 +178,7 @@ private:
     wxImage m_iconImage;
     wxString m_iconKey;
 
-    StatusbarPrefsDialog *m_PreferencesDialog;
+    wxWeakRef<StatusbarPrefsDialog> m_PreferencesDialog;
 
     double m_cursor_lat, m_cursor_lon;
     PlugIn_Position_Fix_Ex lastfix;

@@ -38,6 +38,8 @@
 #include "StatusbarUI.h"
 #include "statusbar_pi.h"
 #include "scheme_colors.h"
+#include "plugin_window.h"
+#include "dim_dialog.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -65,9 +67,33 @@ extern "C" DECL_EXP void destroy_pi(opencpn_plugin* p)
     delete p;
 }
 
+StatusbarPrefsDialog::StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &plugin )
+    : StatusbarPrefsDialogBase( parent ),
+      m_statusbar_pi(&plugin), m_automaticY(false), m_shownY(0)
+{
+    // Every change is used at once, so OK and the X do the same
+    Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { Finish(); }, wxID_OK);
+    Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { Finish(); }, wxID_CANCEL);
+    Bind(wxEVT_CLOSE_WINDOW, [this](wxCloseEvent &) { Finish(); });
+}
+
+void StatusbarPrefsDialog::Finish()
+{
+    if(!m_statusbar_pi)
+        return;
+    SaveConfig();
+    statusbar_pi *plugin = m_statusbar_pi;
+    m_statusbar_pi = nullptr;
+    HideWindow(this);
+    Destroy();
+    plugin->PreferencesClosed();
+}
+
 void StatusbarPrefsDialog::LoadConfig()
 {
-    StatusbarConfig &c = m_statusbar_pi.m_config;
+    if(!m_statusbar_pi)
+        return;
+    StatusbarConfig &c = m_statusbar_pi->m_config;
 
     m_colourPicker->SetColour(c.color);
     m_sTransparency->SetValue(255-c.color.Alpha());
@@ -76,7 +102,7 @@ void StatusbarPrefsDialog::LoadConfig()
 
     m_sXPosition->SetValue(c.XPosition);
     m_automaticY = c.YPosition == AUTOMATIC_POSITION;
-    m_shownY = m_statusbar_pi.GetYPosition();
+    m_shownY = m_statusbar_pi->GetYPosition();
     m_sYPosition->SetValue(m_shownY);
 
     // ChangeValue: no event, or the half loaded dialog would be saved
@@ -86,13 +112,17 @@ void StatusbarPrefsDialog::LoadConfig()
 
 void StatusbarPrefsDialog::OnChanged()
 {
+    if(!m_statusbar_pi)
+        return;
     SaveConfig();
-    m_statusbar_pi.RefreshCanvases();
+    m_statusbar_pi->RefreshCanvases();
 }
 
 void StatusbarPrefsDialog::SaveConfig()
 {
-    StatusbarConfig &c = m_statusbar_pi.m_config;
+    if(!m_statusbar_pi)
+        return;
+    StatusbarConfig &c = m_statusbar_pi->m_config;
 
     c.color = m_colourPicker->GetColour();
     c.color.Set(c.color.Red(), c.color.Green(), c.color.Blue(), 255-m_sTransparency->GetValue());
@@ -124,7 +154,6 @@ statusbar_pi::statusbar_pi(void *ppimgr)
      m_bRendered(false),
      m_pressed(NO_ICON), m_moved(false), m_placing(false),
      m_pressCanvas(nullptr), m_released(0),
-     m_PreferencesDialog(nullptr),
      m_cursor_lat(NAN), m_cursor_lon(NAN),
      m_ColorScheme(PI_GLOBAL_COLOR_SCHEME_RGB),
      m_unscaledFont(false)
@@ -187,8 +216,15 @@ bool statusbar_pi::DeInit(void)
     m_CursorRefreshTimer.Stop();
 
     SaveConfig();
-    if(m_PreferencesDialog && m_PreferencesDialog->IsModal())
-        m_PreferencesDialog->EndModal(wxID_CANCEL);
+
+    // OpenCPN can unload the plugin right after this: nothing of it may be left,
+    // not a window and not an event that waits
+    DeletePendingEvents();
+    if(StatusbarPrefsDialog *preferences = m_PreferencesDialog) {
+        preferences->Abandon();
+        m_PreferencesDialog = nullptr;
+        DeleteNow(preferences);
+    }
     return true;
 }
 
@@ -282,21 +318,28 @@ static const wxString DefaultString = "Ship %02A %2.4B %D   %02E %2.4F %H   SOG 
 
 void StatusbarPrefsDialog::OnFont()
 {
-    StatusbarConfig &c = m_statusbar_pi.m_config;
-#ifdef OWN_TITLE_ROW
-    android_dialog::FontDialog dlg(this, c.font, MIN_FONT_SIZE, MAX_FONT_SIZE);
-    if(dlg.ShowModal() != wxID_OK)
+    if(!m_statusbar_pi)
         return;
-    c.font = dlg.GetSelectedFont();
+#ifdef OWN_TITLE_ROW
+    android_dialog::FontDialog *dlg = new android_dialog::FontDialog(
+        this, m_statusbar_pi->m_config.font, MIN_FONT_SIZE, MAX_FONT_SIZE);
+    ShowAbove(dlg, [this, dlg](bool ok) {
+        if(!ok || !m_statusbar_pi)
+            return;
+        m_statusbar_pi->m_config.font = dlg->GetSelectedFont();
+        OnChanged();
+    });
 #else
     wxFontData init_font_data;
-    init_font_data.SetInitialFont(c.font);
+    init_font_data.SetInitialFont(m_statusbar_pi->m_config.font);
     wxFontDialog dlg(this, init_font_data);
-    if(dlg.ShowModal() != wxID_OK || !dlg.GetFontData().GetChosenFont().IsOk())
+    const int result = dlg.ShowModal();
+    // The plugin can have been stopped in the meantime
+    if(!m_statusbar_pi || result != wxID_OK || !dlg.GetFontData().GetChosenFont().IsOk())
         return;
-    c.font = dlg.GetFontData().GetChosenFont();
-#endif
+    m_statusbar_pi->m_config.font = dlg.GetFontData().GetChosenFont();
     OnChanged();
+#endif
 }
 
 void StatusbarPrefsDialog::OnBuiltinString( int selection )
@@ -312,6 +355,21 @@ void StatusbarPrefsDialog::OnBuiltinString( int selection )
     case 3:  m_tDisplayString->SetValue(MultilineString); break;
     }
 }
+
+#ifndef OWN_TITLE_ROW
+static void ShowTextAbove(wxWindow *parent, const wxString &title, const wxString &text)
+{
+    wxDialog *dlg = new wxDialog(parent, wxID_ANY, title);
+    wxBoxSizer *sizer = new wxBoxSizer(wxVERTICAL);
+    sizer->Add(new wxStaticText(dlg, wxID_ANY, text), 1, wxEXPAND | wxALL, dlg->FromDIP(10));
+    sizer->Add(dlg->CreateStdDialogButtonSizer(wxOK), 0, wxEXPAND | wxBOTTOM, dlg->FromDIP(10));
+    dlg->SetSizerAndFit(sizer);
+    dlg->CentreOnParent();
+    DimeWindow(dlg);
+    DimDialog(dlg);
+    ShowAbove(dlg);
+}
+#endif
 
 static void ShowDisplayStringInfo(wxWindow *parent)
 {
@@ -335,18 +393,17 @@ wherever there are two or more spaces."));
 #ifdef OWN_TITLE_ROW
     android_dialog::ShowText(parent, _("Statusbar Information"), text);
 #else
-    wxMessageDialog dlg( parent, text, _("Statusbar Information"), wxOK | wxICON_INFORMATION );
-    dlg.ShowModal();
+    ShowTextAbove(parent, _("Statusbar Information"), text);
 #endif
 }
 
 void StatusbarPrefsDialog::OnSelectItems()
 {
     // Each change is on the chart at once
-    DisplayItemsDialog dlg(this, m_tDisplayString->GetValue(),
-                           [this](const wxString &display) { m_tDisplayString->SetValue(display); },
-                           ShowDisplayStringInfo);
-    dlg.ShowModal();
+    ShowAbove(new DisplayItemsDialog(
+        this, m_tDisplayString->GetValue(),
+        [this](const wxString &display) { m_tDisplayString->SetValue(display); },
+        ShowDisplayStringInfo));
 }
 
 void StatusbarPrefsDialog::OnAboutAuthor()
@@ -1260,18 +1317,31 @@ void statusbar_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex &pfix)
 
 void statusbar_pi::ShowPreferencesDialog( wxWindow* parent )
 {
-    if(m_PreferencesDialog)     // already open
+    if(!parent)
+        parent = GetOCPNCanvasWindow();
+    if(!parent)
         return;
+    parent = wxGetTopLevelParent(parent);
 
-    StatusbarPrefsDialog dlg(parent ? parent : GetOCPNCanvasWindow(), *this);
-    m_PreferencesDialog = &dlg;
-    dlg.LoadConfig();
-    dlg.SetUp();
+    if(m_PreferencesDialog) {   // already open
+        if(m_PreferencesDialog->GetParent() == parent) {
+            m_PreferencesDialog->Raise();
+            return;
+        }
+        // It would be behind this window: open it again, in front
+        m_PreferencesDialog->Close();
+    }
 
-    dlg.ShowModal();
-    dlg.SaveConfig();
+    m_PreferencesDialog = new StatusbarPrefsDialog(parent, *this);
+    m_PreferencesDialog->LoadConfig();
+    m_PreferencesDialog->SetUp();
+    m_PreferencesDialog->Show();
+    m_PreferencesDialog->Raise();
+}
+
+void statusbar_pi::PreferencesClosed()
+{
     m_PreferencesDialog = nullptr;
-
     SaveConfig();
     RefreshCanvases();
 }

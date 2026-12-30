@@ -9,6 +9,7 @@
 #include <wx/spinctrl.h>
 
 #include "ocpn_plugin.h"
+#include "plugin_window.h"
 
 namespace android_dialog {
 
@@ -263,11 +264,14 @@ void ColourButton::SetColour(const wxColour& colour) {
 }
 
 void ColourButton::Choose() {
-  ColourDialog dialog(wxGetTopLevelParent(this), m_title, m_colour);
-  if (dialog.ShowModal() != wxID_OK || dialog.GetColour() == m_colour) return;
-  SetColour(dialog.GetColour());
-  wxColourPickerEvent event(this, GetId(), m_colour);
-  ProcessWindowEvent(event);
+  ColourDialog* dialog =
+      new ColourDialog(wxGetTopLevelParent(this), m_title, m_colour);
+  ShowAbove(dialog, [this, dialog](bool ok) {
+    if (!ok || dialog->GetColour() == m_colour) return;
+    SetColour(dialog->GetColour());
+    wxColourPickerEvent event(this, GetId(), m_colour);
+    ProcessWindowEvent(event);
+  });
 }
 
 // The colour, and an arrow that shows that there is something to choose
@@ -621,18 +625,19 @@ wxFont FontDialog::GetSelectedFont() const {
 // ------------------------------------------------------------------- ShowText
 
 void ShowText(wxWindow* parent, const wxString& title, const wxString& text) {
-  wxDialog dialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize,
-                  wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
-  ScrolledPage* page = new ScrolledPage(&dialog);
+  wxDialog* dialog =
+      new wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize,
+                   wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER);
+  ScrolledPage* page = new ScrolledPage(dialog);
   wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
   sizer->Add(Label(page->Contents(), text), 0, wxALL, LineHeight() / 2);
   page->Contents()->SetSizer(sizer);
   wxBoxSizer* outer = new wxBoxSizer(wxVERTICAL);
   outer->Add(page, 1, wxEXPAND);
-  AddButtons(&dialog, outer, false);
-  dialog.SetSizer(outer);
-  SetUpDialog(&dialog, std::vector<ScrolledPage*>(1, page));
-  dialog.ShowModal();
+  AddButtons(dialog, outer, false);
+  dialog->SetSizer(outer);
+  SetUpDialog(dialog, std::vector<ScrolledPage*>(1, page));
+  ShowAbove(dialog);
 }
 
 }  // namespace android_dialog
