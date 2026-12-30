@@ -24,6 +24,10 @@
  ***************************************************************************
  */
 
+#if defined(__linux__) && !defined(__ANDROID__) && !defined(GL_GLEXT_PROTOTYPES)
+#define GL_GLEXT_PROTOTYPES     // Linux declares glUseProgram only with this
+#endif
+
 #include <wx/wx.h>
 #include <wx/graphics.h>
 #include <wx/fontdlg.h>
@@ -610,13 +614,65 @@ bool statusbar_pi::RenderOverlay(wxDC &dc, PlugIn_ViewPort *vp)
     return true;
 }
 
+#ifndef USE_ANDROID_GLES2
+// OpenCPN or another plugin can leave a shader program active, and then nothing
+// is drawn by the older functions of OpenGL that piDC uses. This turns it off,
+// and on again afterwards.
+class NoShaderProgram
+{
+public:
+    NoShaderProgram() : m_use(nullptr), m_program(0)
+    {
+#ifdef __WXMSW__
+        m_use = (UseProgram)wglGetProcAddress("glUseProgram");
+#else
+        m_use = glUseProgram;
+#endif
+        if(!m_use)
+            return;
+        glGetIntegerv(0x8B8D /* GL_CURRENT_PROGRAM */, &m_program);
+        if(m_program)
+            m_use(0);
+    }
+    ~NoShaderProgram()
+    {
+        if(m_use && m_program)
+            m_use(m_program);
+    }
+
+private:
+#ifdef __WXMSW__
+    typedef void (WINAPI *UseProgram)(GLuint);
+#else
+    typedef void (*UseProgram)(GLuint);
+#endif
+    UseProgram m_use;
+    GLint m_program;
+};
+#endif
+
 bool statusbar_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
 {
+#ifndef USE_ANDROID_GLES2
+    NoShaderProgram noProgram;
+    // The same for other settings that hide what is drawn here, such as a
+    // texture that is still enabled
+    glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_CURRENT_BIT |
+                 GL_LINE_BIT | GL_POLYGON_BIT | GL_PIXEL_MODE_BIT);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_FOG);
+    glDisable(GL_ALPHA_TEST);
+#endif
     piDC pidc;
     glEnable( GL_BLEND );
     glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
     pidc.SetVP(vp);
     Render(pidc, vp);
+#ifndef USE_ANDROID_GLES2
+    glPopAttrib();
+#endif
     glDisable( GL_BLEND );
     return true;
 }
@@ -732,6 +788,28 @@ const wxImage &statusbar_pi::TextImage(const wxString &text, const wxFont &font,
     return m_textImage;
 }
 
+#ifndef USE_ANDROID_GLES2
+// The text on its background, both with their transparency, in one image
+static wxImage OnBackground(const wxImage &text, const wxColour &back)
+{
+    wxImage image = text.Copy();
+    const int n = image.GetWidth() * image.GetHeight();
+    unsigned char *rgb = image.GetData(), *alpha = image.GetAlpha();
+    const int under[3] = {back.Red(), back.Green(), back.Blue()};
+    for(int i = 0; i < n; i++) {
+        // in 1/255 of 1/255
+        const int over = alpha[i] * 255, below = back.Alpha() * (255 - alpha[i]);
+        const int all = over + below;
+        if(!all)
+            continue;
+        for(int c = 0; c < 3; c++)
+            rgb[3*i + c] = (rgb[3*i + c] * over + under[c] * below + all / 2) / all;
+        alpha[i] = (all + 127) / 255;
+    }
+    return image;
+}
+#endif
+
 #ifdef USE_ANDROID_GLES2
 // piDC cannot draw a bitmap with OpenGL ES
 static void DrawImageGLES(piDC &dc, const wxImage &image, int x, int y,
@@ -810,18 +888,19 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
     const int py = vp->pix_height - GetYPosition() - size.y;
 
     if(!wdc) {
+#ifdef USE_ANDROID_GLES2
         if(c.bgcolor.Alpha()) {
             dc.SetPen(*wxTRANSPARENT_PEN);
             dc.SetBrush(wxBrush(c.bgcolor));
             dc.DrawRectangle(px, py, size.x, size.y);
         }
-        if(c.color.Alpha()) {
-#ifdef USE_ANDROID_GLES2
+        if(c.color.Alpha())
             DrawImageGLES(dc, m_textImage, px, py, vp);
 #else
-            dc.DrawBitmap(wxBitmap(m_textImage, 32), px, py, true);
+        if(c.color.Alpha() || c.bgcolor.Alpha())
+            dc.DrawBitmap(wxBitmap(OnBackground(m_textImage, c.bgcolor), 32),
+                          px, py, true);
 #endif
-        }
         return;
     }
 
