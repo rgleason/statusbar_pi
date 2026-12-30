@@ -70,8 +70,8 @@ msgid "Invert Background"
 msgstr "Obrátit pozadí"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "Barva pozadí"
+msgid "Background"
+msgstr "Pozadí"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -121,3 +121,34 @@ msgstr "O Autorovi"
 msgid "Status Bar Preferences"
 msgstr "Předvolby stavové řádky"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Nastavit písmo"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Jas"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Velikost"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Styl"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Normální"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Tučné"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "Kurzíva"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Tučná kurzíva"

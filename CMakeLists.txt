@@ -70,9 +70,9 @@ set(LONG_DESCRIPTION "The builtin status bar (disable from the User Interface ta
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "1")
-set(VERSION_PATCH "18")
+set(VERSION_PATCH "19")
 set(VERSION_TWEAK "0")
-set(VERSION_DATE  "27/12/2026")#DD/MM/YYYY format
+set(VERSION_DATE  "30/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
 
 set(OCPN_API_VERSION_MAJOR "1")
@@ -171,8 +171,10 @@ add_definitions(-DUSE_S57)
 SET(SRCS
     src/statusbar_pi.cpp
     src/StatusbarUI.cpp
-    src/icons.cpp
-    src/OCPNColorPicker.cpp
+    src/scheme_colors.cpp
+    src/dim_dialog.cpp
+    src/android_dialog.cpp
+    src/touch_controls.cpp
 )
 
 
@@ -216,6 +218,8 @@ if (NOT OCPN_FLATPAK_CONFIG)
   if (WIN32)
     add_subdirectory(opencpn-libs/WindowsHeaders)
     target_link_libraries(${PACKAGE_NAME} windows::headers)
+    # dark colours for the preferences at night
+    target_link_libraries(${PACKAGE_NAME} uxtheme comctl32)
   endif (WIN32)
 
   add_subdirectory(opencpn-libs/api-18)

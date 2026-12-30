@@ -86,8 +86,8 @@ msgid "Invert Background"
 msgstr "Αντιστροφή φόντου"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "Χρώμα φόντου"
+msgid "Background"
+msgstr "Φόντο"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -137,3 +137,34 @@ msgstr "Σχετικά με το συγγραφέα"
 msgid "Status Bar Preferences"
 msgstr "Προτιμήσεις λωρίδας κατάστασης"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Επιλογή γραμματοσειράς"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Μέγεθος"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Στιλ"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Κανονικό"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Έντονα"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "Πλάγια"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Έντονα πλάγια"

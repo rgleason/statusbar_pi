@@ -86,8 +86,8 @@ msgid "Invert Background"
 msgstr "Käännetty tausta"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "Taustaväri"
+msgid "Background"
+msgstr "Tausta"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -137,3 +137,34 @@ msgstr "Tietoa Tekijä"
 msgid "Status Bar Preferences"
 msgstr "Tilarivin asetukset"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Valitse fontti"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Kirkkaus"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Koko"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Tyyli"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Tavallinen"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Lihavoitu"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "Kursivoitu"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Lihavoitu kursiivi"

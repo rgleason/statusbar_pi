@@ -70,8 +70,8 @@ msgid "Invert Background"
 msgstr ""
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr ""
+msgid "Background"
+msgstr "Háttér"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -121,3 +121,34 @@ msgstr "A szerzőről"
 msgid "Status Bar Preferences"
 msgstr ""
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Betűtípus beállítása"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Fényerő"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Méret"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Stílus"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Normál"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Félkövér"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "Dőlt"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Félkövér dőlt"

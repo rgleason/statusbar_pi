@@ -1,84 +1,60 @@
-///////////////////////////////////////////////////////////////////////////
-// C++ code generated with wxFormBuilder (version 3.9.0 Sep 12 2020)
-// http://www.wxformbuilder.org/
-//
-// PLEASE DO *NOT* EDIT THIS FILE!
-///////////////////////////////////////////////////////////////////////////
+// The Preferences dialog of the status bar. Not generated: StatusBar.fbp is
+// older and no longer matches it.
 
-#pragma once
+#ifndef STATUSBAR_UI_H_
+#define STATUSBAR_UI_H_
 
-#include <wx/artprov.h>
-#include <wx/xrc/xmlres.h>
-#include <wx/intl.h>
-#include <wx/string.h>
-#include <wx/stattext.h>
-#include <wx/gdicmn.h>
-#include <wx/font.h>
-#include <wx/colour.h>
-#include <wx/settings.h>
+#include <functional>
+
+#include <wx/wx.h>
 #include <wx/clrpicker.h>
 #include <wx/slider.h>
-#include <wx/sizer.h>
-#include <wx/statbox.h>
 #include <wx/spinctrl.h>
-#include <wx/button.h>
-#include <wx/bitmap.h>
-#include <wx/image.h>
-#include <wx/icon.h>
-#include <wx/choice.h>
-#include <wx/textctrl.h>
-#include <wx/dialog.h>
 
-///////////////////////////////////////////////////////////////////////////
+#include "touch_controls.h"
 
+#ifdef OWN_TITLE_ROW
+// Android: controls for a finger, which send the same events
+typedef android_dialog::ColourButton ColourControl;
+typedef android_dialog::TouchSlider SliderControl;
+typedef android_dialog::TouchNumber NumberControl;
+#else
+typedef wxColourPickerCtrl ColourControl;
+typedef wxSlider SliderControl;
+typedef wxSpinCtrl NumberControl;
+#endif
 
-///////////////////////////////////////////////////////////////////////////////
-/// Class StatusbarPrefsDialogBase
-///////////////////////////////////////////////////////////////////////////////
-class StatusbarPrefsDialogBase : public wxDialog
-{
-	private:
-		wxStaticText* m_staticText18;
+class StatusbarPrefsDialogBase : public wxDialog {
+public:
+  explicit StatusbarPrefsDialogBase(wxWindow* parent);
 
-	protected:
-		wxStaticText* m_staticText7;
-		wxButton* m_FontPicker;
-		wxChoice* m_cBuiltinString;
-		wxButton* m_bAboutAuthor;
+protected:
+  // Any setting was changed
+  virtual void OnChanged() = 0;
+  virtual void OnFont() = 0;
+  virtual void OnBuiltinString(int selection) = 0;
+  virtual void OnDisplayStringInfo() = 0;
+  virtual void OnAboutAuthor() = 0;
 
+  // Call when the settings are in the dialog: sizes and colours for the screen
+  void SetUp();
+  // Call when OpenCPN has changed between day, dusk and night
+  void SetSchemeColours();
 
-		// Virtual event handlers, overide them in your derived class
-		virtual void Refresh( wxColourPickerEvent& event ) { event.Skip(); }
-		virtual void Refresh( wxScrollEvent& event ) { event.Skip(); }
-		virtual void Refresh( wxSpinEvent& event ) { event.Skip(); }
-		virtual void OnFont( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnBuiltinString( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnDisplayStringInfo( wxCommandEvent& event ) { event.Skip(); }
-		virtual void Refresh( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnAboutAuthor( wxCommandEvent& event ) { event.Skip(); }
+  ColourControl* m_colourPicker;
+  SliderControl* m_sTransparency;
+  ColourControl* m_colourPickerBG;
+  SliderControl* m_sTransparencyBG;
+  NumberControl* m_sXPosition;
+  NumberControl* m_sYPosition;
+  wxChoice* m_cBuiltinString;
+  wxTextCtrl* m_tDisplayString;
 
-
-	public:
-		wxFlexGridSizer* fgSizer6;
-		wxStaticText* m_staticText15;
-		wxColourPickerCtrl* m_colourPicker;
-		wxSlider* m_sTransparency;
-		wxColourPickerCtrl* m_colourPickerBG;
-		wxSlider* m_sTransparencyBG;
-		wxStaticText* m_staticText19;
-		wxSpinCtrl* m_sXPosition;
-		wxStaticText* m_staticText20;
-		wxSpinCtrl* m_sYPosition;
-		wxStaticText* m_staticText16;
-		wxButton* m_bInfo;
-		wxStaticText* m_staticText17;
-		wxTextCtrl* m_tDisplayString;
-		wxStdDialogButtonSizer* m_sdbSizer2;
-		wxButton* m_sdbSizer2OK;
-
-		StatusbarPrefsDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Status Bar Preferences"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxCAPTION|wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
-
-		~StatusbarPrefsDialogBase();
-
+private:
+#ifdef OWN_TITLE_ROW
+  android_dialog::ScrolledPage* m_page;
+  android_dialog::TitleRow* m_titleRow;
+#endif
 };
 
+#endif  // STATUSBAR_UI_H_

@@ -74,8 +74,8 @@ msgid "Invert Background"
 msgstr "背景を反転"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "背景色"
+msgid "Background"
+msgstr "背景"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -125,3 +125,34 @@ msgstr "著者について"
 msgid "Status Bar Preferences"
 msgstr "ステータス バーの設定"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "フォントの設定"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "明るさ"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "サイズ"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "スタイル"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "普通"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "太字"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "斜体"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "太字斜体"

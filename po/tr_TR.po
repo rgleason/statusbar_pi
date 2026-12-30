@@ -81,8 +81,8 @@ msgid "Invert Background"
 msgstr "Arkaplanı ters çevir"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "Arkaplan rengi"
+msgid "Background"
+msgstr "Arka plan"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -132,3 +132,34 @@ msgstr "YAzar hakkında"
 msgid "Status Bar Preferences"
 msgstr "Durum Çubuğu Yapılandırması"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Yazı tipini ayarla"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Parlaklık"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Boyut"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Stil"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Normal"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Kalın"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "İtalik"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Kalın italik"

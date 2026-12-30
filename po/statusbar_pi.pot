@@ -82,7 +82,7 @@ msgid "Invert Background"
 msgstr ""
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
+msgid "Background"
 msgstr ""
 
 #: src/StatusbarUI.cpp:68
@@ -131,4 +131,36 @@ msgstr ""
 
 #: src/StatusbarUI.h:80
 msgid "Status Bar Preferences"
+msgstr ""
+
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr ""
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
 msgstr ""

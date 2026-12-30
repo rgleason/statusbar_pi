@@ -86,8 +86,8 @@ msgid "Invert Background"
 msgstr "Balikkan Latar Belakang"
 
 #: src/StatusbarUI.cpp:54
-msgid "Background Color"
-msgstr "Warna latar belakang"
+msgid "Background"
+msgstr "Latar belakang"
 
 #: src/StatusbarUI.cpp:68
 msgid "Blur"
@@ -137,3 +137,34 @@ msgstr "Tentang penulis"
 msgid "Status Bar Preferences"
 msgstr "Status bar preferensi"
 
+#: src/StatusbarUI.cpp
+msgid "Set Font"
+msgstr "Atur fon"
+
+#: src/touch_controls.cpp
+msgid "Brightness"
+msgstr "Kecerahan"
+
+#: src/touch_controls.cpp
+msgid "Size"
+msgstr "Ukuran"
+
+#: src/touch_controls.cpp
+msgid "Style"
+msgstr "Gaya"
+
+#: src/touch_controls.cpp
+msgid "Normal"
+msgstr "Normal"
+
+#: src/touch_controls.cpp
+msgid "Bold"
+msgstr "Tebal"
+
+#: src/touch_controls.cpp
+msgid "Italic"
+msgstr "Miring"
+
+#: src/touch_controls.cpp
+msgid "Bold italic"
+msgstr "Tebal miring"

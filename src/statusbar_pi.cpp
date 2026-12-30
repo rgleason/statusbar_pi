@@ -24,29 +24,28 @@
  ***************************************************************************
  */
 
-#include "wx/wx.h"
+#include <wx/wx.h>
 #include <wx/graphics.h>
 #include <wx/fontdlg.h>
+#include <wx/filename.h>
+#include <wx/tokenzr.h>
 
 #include "pidc.h"
 #include "StatusbarUI.h"
-#include "TexFont.h"
 #include "statusbar_pi.h"
-#include "icons.h"
+#include "scheme_colors.h"
 
 #include <cmath>
 #include <limits>
 #include <vector>
-
-#ifdef USE_ANDROID_GLES2
-#include "qdebug.h"
-#endif
 
 #ifdef __OCPN__ANDROID__
 #define MIN_FONT_SIZE 10
 #else
 #define MIN_FONT_SIZE 8
 #endif
+#define MAX_FONT_SIZE 100
+#define DEFAULT_FONT_SIZE 18
 
 // the class factories, used to create and destroy instances of the PlugIn
 
@@ -70,13 +69,15 @@ void StatusbarPrefsDialog::LoadConfig()
     m_sTransparencyBG->SetValue(255-c.bgcolor.Alpha());
 
     m_sXPosition->SetValue(c.XPosition);
-    m_sYPosition->SetValue(c.YPosition);
+    m_automaticY = c.YPosition == AUTOMATIC_POSITION;
+    m_shownY = m_statusbar_pi.GetYPosition();
+    m_sYPosition->SetValue(m_shownY);
 
     // ChangeValue: no event, or the half loaded dialog would be saved
     m_tDisplayString->ChangeValue(c.DisplayString);
 }
 
-void StatusbarPrefsDialog::Refresh()
+void StatusbarPrefsDialog::OnChanged()
 {
     SaveConfig();
     m_statusbar_pi.RefreshCanvases();
@@ -93,12 +94,11 @@ void StatusbarPrefsDialog::SaveConfig()
     c.bgcolor.Set(c.bgcolor.Red(), c.bgcolor.Green(), c.bgcolor.Blue(), 255-m_sTransparencyBG->GetValue());
 
     c.XPosition = m_sXPosition->GetValue();
-    c.YPosition = m_sYPosition->GetValue();
+    if(!m_automaticY || m_sYPosition->GetValue() != m_shownY) {
+        c.YPosition = m_sYPosition->GetValue();
+        m_automaticY = false;
+    }
 
-#ifdef __OCPN__ANDROID__
-//    if(m_fontPicker->m_bUsed)
-#endif
-//        c.font = m_fontPicker->GetSelectedFont();
     if(c.font.GetPointSize() < MIN_FONT_SIZE)
         c.font.SetPointSize(MIN_FONT_SIZE);
 
@@ -114,9 +114,10 @@ void StatusbarPrefsDialog::SaveConfig()
 statusbar_pi::statusbar_pi(void *ppimgr)
     :opencpn_plugin_118(ppimgr),
      m_bRendered(false),
-     m_PreferencesDialog(NULL),
+     m_PreferencesDialog(nullptr),
      m_cursor_lat(NAN), m_cursor_lon(NAN),
-     m_ColorScheme(PI_GLOBAL_COLOR_SCHEME_RGB)
+     m_ColorScheme(PI_GLOBAL_COLOR_SCHEME_RGB),
+     m_unscaledFont(false)
 {
     // nothing is known until the first fix arrives
     lastfix.Lat = lastfix.Lon = lastfix.Cog = lastfix.Sog = NAN;
@@ -124,40 +125,9 @@ statusbar_pi::statusbar_pi(void *ppimgr)
     lastfix.FixTime = 0;
     lastfix.nSats = 0;
 
-    m_TimeRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
-                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
-    m_DateRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
-                               ( statusbar_pi::OnRefreshTimer ), NULL, this);
-    m_CursorRefreshTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
-                                 ( statusbar_pi::OnRefreshTimer ), NULL, this);
-
-    // Create the PlugIn icons
-    initialize_images();
-
-	// Create the PlugIn icons  -from shipdriver
-    // loads png file for the listing panel icon
-    wxFileName fn;
-    auto path = GetPluginDataDir("statusbar_pi");
-    fn.SetPath(path);
-    fn.AppendDir("data");
-    fn.SetFullName("statusbar_panel.png");
-
-    path = fn.GetFullPath();
-
-    wxInitAllImageHandlers();
-
-    wxLogDebug(wxString("Using icon path: ") + path);
-    if (!wxImage::CanRead(path)) {
-        wxLogDebug("Initiating image handlers.");
-        wxInitAllImageHandlers();
-    }
-    wxImage panelIcon(path);
-    if (panelIcon.IsOk())
-        m_panelBitmap = wxBitmap(panelIcon);
-    else
-        wxLogWarning("Statusbar panel icon has NOT been loaded");
-// End of from Shipdriver
-
+    m_TimeRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
+    m_DateRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
+    m_CursorRefreshTimer.Bind(wxEVT_TIMER, &statusbar_pi::OnRefreshTimer, this);
 }
 
 statusbar_pi::~statusbar_pi()
@@ -169,7 +139,7 @@ statusbar_pi::~statusbar_pi()
 
 int statusbar_pi::Init(void)
 {
-    AddLocaleCatalog( _T("opencpn-statusbar_pi") );
+    AddLocaleCatalog( "opencpn-statusbar_pi" );
 
     // This is bugged, need to fix in core program so we know the scheme at start
     m_ColorScheme = PI_GLOBAL_COLOR_SCHEME_RGB;
@@ -228,20 +198,45 @@ int statusbar_pi::GetPlugInVersionPost()
 }
 
 
-// Converts  icon.cpp file to an image. Original process
-//wxBitmap *statusbar_pi::GetPlugInBitmap()
-//{
-//    return _img_statusbar;
-//}
+// The icon in OpenCPN's plugin list. OpenCPN shows it at about 40 pixels on a
+// desktop and over 100 on a phone, so draw the SVG large enough to be scaled
+// down only.
+wxBitmap *statusbar_pi::GetPlugInBitmap()
+{
+    if(m_panelBitmap.IsOk())
+        return &m_panelBitmap;
 
-// Shipdriver uses the climatology_panel.png file to make the bitmap.
-wxBitmap *statusbar_pi::GetPlugInBitmap()  { return &m_panelBitmap; }
-// End of shipdriver process
-
+    const int size = 128;
+    wxFileName fn;
+    fn.SetPath(GetPluginDataDir("statusbar_pi"));
+    fn.AppendDir("data");
+    fn.SetFullName("statusbar_panel.svg");
+    if(fn.FileExists()) {
+#if wxCHECK_VERSION(3, 1, 6) && !defined(__OCPN__ANDROID__)
+        wxBitmapBundle bundle =
+            wxBitmapBundle::FromSVGFile(fn.GetFullPath(), wxSize(size, size));
+        if(bundle.IsOk())
+            m_panelBitmap = bundle.GetBitmap(wxSize(size, size));
+#endif
+        if(!m_panelBitmap.IsOk())
+            m_panelBitmap = GetBitmapFromSVGFile(fn.GetFullPath(), size, size);
+    }
+    if(!m_panelBitmap.IsOk()) {
+        fn.SetFullName("statusbar_panel.png");
+        wxImage png;
+        if(fn.FileExists() && png.LoadFile(fn.GetFullPath(), wxBITMAP_TYPE_PNG))
+            m_panelBitmap = wxBitmap(png);
+    }
+    if(!m_panelBitmap.IsOk()) {
+        wxLogWarning("Statusbar panel icon has NOT been loaded");
+        m_panelBitmap = wxBitmap(32, 32);   // OpenCPN needs a bitmap
+    }
+    return &m_panelBitmap;
+}
 
 wxString statusbar_pi::GetCommonName()
 {
-     return _T(PLUGIN_COMMON_NAME);
+     return PLUGIN_COMMON_NAME;
 }
 
 wxString statusbar_pi::GetShortDescription()
@@ -256,43 +251,46 @@ wxString statusbar_pi::GetLongDescription()
 
 }
 
-wxString DefaultString = _T("Ship %02A %2.4B %D   %02E %2.4F %H   SOG %.2I  COG %03J    \
-%02O %2.4P %R   %02S %2.4T %V   %03W  %.1X    Scale %Z");
+static const wxString DefaultString = "Ship %02A %2.4B %D   %02E %2.4F %H   SOG %.2I  COG %03J    \
+%02O %2.4P %R   %02S %2.4T %V   %03W  %.1X    Scale %Z";
 
 
-void StatusbarPrefsDialog::OnFont( wxCommandEvent& event )
+void StatusbarPrefsDialog::OnFont()
 {
     StatusbarConfig &c = m_statusbar_pi.m_config;
+#ifdef OWN_TITLE_ROW
+    android_dialog::FontDialog dlg(this, c.font, MIN_FONT_SIZE, MAX_FONT_SIZE);
+    if(dlg.ShowModal() != wxID_OK)
+        return;
+    c.font = dlg.GetSelectedFont();
+#else
     wxFontData init_font_data;
     init_font_data.SetInitialFont(c.font);
     wxFontDialog dlg(this, init_font_data);
-    dlg.Centre();
-    if (dlg.ShowModal() != wxID_CANCEL) {
-        wxFontData font_data = dlg.GetFontData();
-        c.font = font_data.GetChosenFont();
-        Refresh();
-    }
+    if(dlg.ShowModal() != wxID_OK || !dlg.GetFontData().GetChosenFont().IsOk())
+        return;
+    c.font = dlg.GetFontData().GetChosenFont();
+#endif
+    OnChanged();
 }
 
-void StatusbarPrefsDialog::OnBuiltinString( wxCommandEvent& event )
+void StatusbarPrefsDialog::OnBuiltinString( int selection )
 {
-    wxString OwnshipString = _T("Ship %02A %2.4B %D   %02E %2.4F %H   SOG %.2I  COG %03J");
-    wxString MultilineString = _T("%02A %2.2B%D  %02E %2.2F%H  %.1I %03J\
-\\n%02O %2.2P%R %02S %2.2T%V %03W %.2X %03.a");
+    wxString OwnshipString = "Ship %02A %2.4B %D   %02E %2.4F %H   SOG %.2I  COG %03J";
+    wxString MultilineString = "%02A %2.2B%D  %02E %2.2F%H  %.1I %03J\
+\\n%02O %2.2P%R %02S %2.2T%V %03W %.2X %03.a";
 
-    switch(event.GetSelection()) {
+    switch(selection) {
     case 0: break;
     case 1:  m_tDisplayString->SetValue(DefaultString); break;
     case 2:  m_tDisplayString->SetValue(OwnshipString); break;
     case 3:  m_tDisplayString->SetValue(MultilineString); break;
     }
-
-    m_cBuiltinString->SetSelection(0);
 }
 
-void StatusbarPrefsDialog::OnDisplayStringInfo( wxCommandEvent& event )
+void StatusbarPrefsDialog::OnDisplayStringInfo()
 {
-    wxMessageDialog dlg( this, _("\
+    const wxString text = _("\
 Display String can include formats eg: \"%03.0E\" gives ship longitude \
 the format specifier 03.0 gives how many places to round to, and to use leading 0's etc..\n\
 The following are formats:\n\
@@ -306,13 +304,18 @@ The following are formats:\n\
 %a viewport orientation angle\n\
 %f frames rendered per second\n\
 %d Date    %t Time    %z Time Zone\n\
-%% print a percent"), _("Statusbar Information"), wxOK | wxICON_INFORMATION );
+%% print a percent");
+#ifdef OWN_TITLE_ROW
+    android_dialog::ShowText(this, _("Statusbar Information"), text);
+#else
+    wxMessageDialog dlg( this, text, _("Statusbar Information"), wxOK | wxICON_INFORMATION );
     dlg.ShowModal();
+#endif
 }
 
-void StatusbarPrefsDialog::OnAboutAuthor( wxCommandEvent& event )
+void StatusbarPrefsDialog::OnAboutAuthor()
 {
-    wxLaunchDefaultBrowser(_T(ABOUT_AUTHOR_URL));
+    wxLaunchDefaultBrowser(ABOUT_AUTHOR_URL);
 }
 
 // One piece of the display string: plain text, or a %<width>.<decimals><code>
@@ -578,29 +581,96 @@ bool statusbar_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
     return true;
 }
 
-#ifndef USE_ANDROID_GLES2
-// Size of a text as it is drawn in a bitmap. On a high DPI display piDC measures
-// it with another scale than it draws it.
-static wxSize TextSize(const wxString &text, const wxFont &font)
+// The size of all lines together, or draws them as well. wxWidgets for Android
+// does not measure and draw more than one line in the same way.
+static wxSize TextLines(wxDC &dc, const wxString &text, bool draw = false,
+                        int x = 0, int y = 0)
 {
-    wxBitmap bmp(1, 1, 24);
-    wxMemoryDC mdc(bmp);
-    mdc.SetFont(font);
-    return mdc.GetMultiLineTextExtent(text);
+    wxSize size(0, 0);
+    wxStringTokenizer lines(text, "\n", wxTOKEN_RET_EMPTY_ALL);
+    while(lines.HasMoreTokens()) {
+        const wxString line = lines.GetNextToken();
+        if(draw && !line.empty())
+            dc.DrawText(line, x, y + size.y);
+        // an empty line is as high as the others
+        const wxSize extent = dc.GetTextExtent(line.empty() ? wxString("0") : line);
+        if(!line.empty())
+            size.x = wxMax(size.x, extent.x);
+        size.y += extent.y;
+    }
+    return size;
 }
 
-// Text with an alpha channel: neither wxDC nor piDC apply the alpha of the colour
-static wxBitmap TransparentText(const wxString &text, const wxFont &font,
-                                const wxColour &color, int width, int height)
+// How much larger than wxWidgets would draw this font it has to be, so that a
+// point is 1/72 of an inch on the screen that OpenCPN is on.
+static double TextScale(wxDC &dc, const wxFont &font, bool gl)
 {
-    wxBitmap bmp(width, height, 24);
+#if defined(__WXMSW__)
+    // Windows: in a bitmap fonts have the size for 96 pixels per inch, whatever
+    // the screen has. Look how large this one is really.
+    wxUnusedVar(gl);
+    wxWindow *canvas = GetOCPNCanvasWindow();
+    dc.SetFont(font);
+    const wxFontMetrics metrics = dc.GetFontMetrics();
+    const int pixels = metrics.height - metrics.internalLeading;
+    if(canvas && pixels > 0) {
+        const double scale = font.GetPointSize() * canvas->GetDPI().y / 72. / pixels;
+        if(fabs(scale - 1) > .1)    // less is only rounding
+            return scale;
+    }
+#elif defined(__WXOSX__) || defined(__WXGTK3__)
+    // OpenGL has the real pixels of the screen, a wxDC scales by itself
+    wxUnusedVar(dc);
+    wxUnusedVar(font);
+    if(gl)
+        return wxMax(1., OCPN_GetDisplayContentScaleFactor());
+#else
+    wxUnusedVar(dc);
+    wxUnusedVar(font);
+    wxUnusedVar(gl);
+#endif
+    return 1;
+}
+
+static double TextScale(wxDC *dc, const wxFont &font)
+{
+    if(dc)
+        return TextScale(*dc, font, false);
+    wxBitmap pixel(1, 1);
+    wxMemoryDC mdc(pixel);
+    return TextScale(mdc, font, true);
+}
+
+// Neither wxDC nor piDC apply the alpha of the text colour
+const wxImage &statusbar_pi::TextImage(const wxString &text, const wxFont &font,
+                                       const wxColour &color)
+{
+    if(m_textImage.IsOk() && text == m_imageText && font == m_imageFont &&
+       color == m_imageColor && color.Alpha() == m_imageColor.Alpha())
+        return m_textImage;
+
+    wxSize size;
+    {
+        wxBitmap pixel(1, 1);
+        wxMemoryDC mdc(pixel);
+        mdc.SetFont(font);
+        size = TextLines(mdc, text);
+    }
+    size.IncTo(wxSize(1, 1));
+
+#ifdef __OCPN__ANDROID__
+    wxBitmap bmp(size.x, size.y);
+#else
+    wxBitmap bmp(size.x, size.y, 24);
+#endif
     {
         wxMemoryDC mdc(bmp);
         mdc.SetBackground(*wxBLACK_BRUSH);
         mdc.Clear();
         mdc.SetFont(font);
         mdc.SetTextForeground(*wxWHITE);
-        mdc.DrawText(text, 0, 0);
+        mdc.SetBackgroundMode(wxTRANSPARENT);
+        TextLines(mdc, text, true);
     }
 
     wxImage image = bmp.ConvertToImage();
@@ -614,7 +684,52 @@ static wxBitmap TransparentText(const wxString &text, const wxFont &font,
         rgb[3*i + 2] = color.Blue();
     }
     image.SetAlpha(alpha);      // image takes ownership
-    return wxBitmap(image, 32);
+
+    m_textImage = image;
+    m_imageText = text;
+    m_imageFont = font;
+    m_imageColor = color;
+    return m_textImage;
+}
+
+#ifdef USE_ANDROID_GLES2
+// piDC cannot draw a bitmap with OpenGL ES
+static void DrawImageGLES(piDC &dc, const wxImage &image, int x, int y,
+                          PlugIn_ViewPort *vp)
+{
+    const int w = image.GetWidth(), h = image.GetHeight();
+    int tw = 1, th = 1;     // powers of 2, for old devices
+    while(tw < w) tw *= 2;
+    while(th < h) th *= 2;
+
+    const unsigned char *rgb = image.GetData(), *alpha = image.GetAlpha();
+    std::vector<unsigned char> data(4 * w * h);
+    for(int i = 0; i < w * h; i++) {
+        data[4*i + 0] = rgb[3*i + 0];
+        data[4*i + 1] = rgb[3*i + 1];
+        data[4*i + 2] = rgb[3*i + 2];
+        data[4*i + 3] = alpha[i];
+    }
+
+    GLuint texture = 0;
+    glActiveTexture(GL_TEXTURE0);
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tw, th, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE,
+                    data.data());
+
+    const float u = (float)w / tw, v = (float)h / th;
+    float uv[8] = {0, 0, u, 0, u, v, 0, v};
+    float coords[8] = {0, 0, (float)w, 0, (float)w, (float)h, 0, (float)h};
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    dc.RenderSingleTexture(coords, uv, vp, x, y, 0);
+    glDisable(GL_BLEND);
+    glDeleteTextures(1, &texture);
 }
 #endif
 
@@ -627,61 +742,71 @@ void statusbar_pi::Render(piDC &dc, PlugIn_ViewPort *vp)
     if(outputtext.empty())
         return;
 
-    StatusbarConfig &c = m_config;
+    const StatusbarConfig &c = m_config;
+    wxDC *wdc = dc.GetDC();     // nullptr with OpenGL
+    double scale = TextScale(wdc, c.font);
+    if(m_unscaledFont) {
+        // The size was chosen when the text did not follow the screen: keep the
+        // text as large as it was
+        m_unscaledFont = false;
+        m_config.font.SetPointSize(
+            wxMax(MIN_FONT_SIZE, wxRound(c.font.GetPointSize() / scale)));
+        scale = TextScale(wdc, c.font);
+    }
+    const wxFont font = scale == 1 ? c.font : c.font.Scaled(scale);
+
+    // Not piDC::GetTextExtent, which returns 2000 pixels at most
+    wxSize size;
+    if(wdc) {
+        wdc->SetFont(font);
+        size = TextLines(*wdc, outputtext);
+    } else
+        size = TextImage(outputtext, font, c.color).GetSize();
+    if(size.x <= 0 || size.y <= 0)
+        return;
 
     // the canvas being drawn, which is not always the main one
-    int px = c.XPosition;
-    int py = vp->pix_height - GetYPosition();
+    const int px = c.XPosition;
+    const int py = vp->pix_height - GetYPosition() - size.y;
 
-    int width, height;
-    dc.SetFont(c.font);
-    dc.GetTextExtent(outputtext, &width, &height);
-#ifndef USE_ANDROID_GLES2
-    if(!dc.GetDC()) {
-        wxSize size = TextSize(outputtext, c.font);
-        width = size.x, height = size.y;
-    }
+    if(!wdc) {
+        if(c.bgcolor.Alpha()) {
+            dc.SetPen(*wxTRANSPARENT_PEN);
+            dc.SetBrush(wxBrush(c.bgcolor));
+            dc.DrawRectangle(px, py, size.x, size.y);
+        }
+        if(c.color.Alpha()) {
+#ifdef USE_ANDROID_GLES2
+            DrawImageGLES(dc, m_textImage, px, py, vp);
+#else
+            dc.DrawBitmap(wxBitmap(m_textImage, 32), px, py, true);
 #endif
-    py -= height;
-
-    wxColour color = c.bgcolor;
-    int alpha = c.bgcolor.Alpha();
+        }
+        return;
+    }
 
 #if wxUSE_GRAPHICS_CONTEXT
-    if(alpha && dc.GetDC()) {
-        wxGraphicsContext *pgc = NULL;
-        wxMemoryDC *pmdc = wxDynamicCast(dc.GetDC(), wxMemoryDC);
-        if( pmdc ) pgc = wxGraphicsContext::Create( *pmdc );
-        else {
-            wxClientDC *pcdc = wxDynamicCast(dc.GetDC(), wxClientDC);
-            if( pcdc ) pgc = wxGraphicsContext::Create( *pcdc );
-        }
+    if(c.bgcolor.Alpha()) {
+        wxGraphicsContext *pgc = nullptr;
+        if(wxMemoryDC *pmdc = wxDynamicCast(wdc, wxMemoryDC))
+            pgc = wxGraphicsContext::Create( *pmdc );
+        else if(wxClientDC *pcdc = wxDynamicCast(wdc, wxClientDC))
+            pgc = wxGraphicsContext::Create( *pcdc );
         if(pgc) {
-            pgc->SetBrush(wxColour(color.Red(), color.Green(), color.Blue(), alpha));
-            pgc->DrawRectangle(px, py, width, height);
+            pgc->SetBrush(wxBrush(c.bgcolor));
+            pgc->DrawRectangle(px, py, size.x, size.y);
             delete pgc;
         }
     }
 #endif
 
-#ifndef USE_ANDROID_GLES2
-    if(!dc.GetDC() || c.color.Alpha() < 255) {
-        if(alpha && !dc.GetDC()) {
-            dc.SetPen(*wxTRANSPARENT_PEN);
-            dc.SetBrush(wxBrush(color));
-            dc.DrawRectangle(px, py, width, height);
-        }
-        if(c.color.Alpha() && width > 0 && height > 0)
-            dc.DrawBitmap(TransparentText(outputtext, c.font, c.color, width, height),
-                          px, py, true);
-        return;
-    }
-#endif
-
-    if(!dc.GetDC())
-        dc.SetTextBackground(color);
-    dc.SetTextForeground(c.color);
-    dc.DrawText(outputtext, px, py);
+    if(c.color.Alpha() == 255) {
+        wdc->SetTextForeground(c.color);
+        wdc->SetBackgroundMode(wxTRANSPARENT);
+        TextLines(*wdc, outputtext, true, px, py);
+    } else if(c.color.Alpha())
+        wdc->DrawBitmap(wxBitmap(TextImage(outputtext, font, c.color), 32),
+                        px, py, true);
 }
 
 void statusbar_pi::RefreshCanvases()
@@ -717,15 +842,11 @@ void statusbar_pi::ShowPreferencesDialog( wxWindow* parent )
     StatusbarPrefsDialog dlg(parent ? parent : GetOCPNCanvasWindow(), *this);
     m_PreferencesDialog = &dlg;
     dlg.LoadConfig();
-#ifdef __OCPN__ANDROID__
-    dlg.GetHandle()->setStyleSheet( qtStyleSheet);
-    dlg.Centre( wxBOTH );
-#endif
-    DimeWindow(&dlg);
+    dlg.SetUp();
 
     dlg.ShowModal();
     dlg.SaveConfig();
-    m_PreferencesDialog = NULL;
+    m_PreferencesDialog = nullptr;
 
     SaveConfig();
     RefreshCanvases();
@@ -740,28 +861,54 @@ void statusbar_pi::SetColorScheme(PI_ColorScheme cs)
     if(m_PreferencesDialog) {
         // show the colors of the new scheme, or the old ones would be saved in it
         m_PreferencesDialog->LoadConfig();
-        DimeWindow(m_PreferencesDialog);
+        m_PreferencesDialog->SetSchemeColours();
     }
 }
 
 wxString statusbar_pi::ColorSchemeName()
 {
     switch(m_ColorScheme) {
-    case PI_GLOBAL_COLOR_SCHEME_RGB:   return _T("RGB");
-    case PI_GLOBAL_COLOR_SCHEME_DAY:   return _T("DAY");
-    case PI_GLOBAL_COLOR_SCHEME_DUSK:  return _T("DUSK");
-    case PI_GLOBAL_COLOR_SCHEME_NIGHT: return _T("NIGHT");
-    default: return _T("UNKNOWN");
+    case PI_GLOBAL_COLOR_SCHEME_RGB:   return "RGB";
+    case PI_GLOBAL_COLOR_SCHEME_DAY:   return "DAY";
+    case PI_GLOBAL_COLOR_SCHEME_DUSK:  return "DUSK";
+    case PI_GLOBAL_COLOR_SCHEME_NIGHT: return "NIGHT";
+    default: return "UNKNOWN";
     }
 }
 
-int statusbar_pi::GetYPosition()
+int statusbar_pi::GetYPosition() const
 {
-    StatusbarConfig &c = m_config;
-    if(c.YPosition == -100)
-        c.YPosition = GetChartbarHeight();
+    // Asked for each time: its height depends on the screen and the settings
+    if(m_config.YPosition == AUTOMATIC_POSITION)
+        return GetChartbarHeight();
 
-    return c.YPosition;
+    return m_config.YPosition;
+}
+
+static wxString ColorFormat(const wxColour &c)
+{
+    return wxString::Format("rgba(%d, %d, %d, %s)",
+                            c.Red(), c.Green(), c.Blue(),
+                            wxString::FromCDouble(c.Alpha() / 255., 3));
+}
+
+static const char DefaultColor[] = "rgba(50, 0, 103, 1.000)";
+static const char DefaultBackground[] = "rgba(56, 228, 28, 1.000)";
+
+static wxColour ReadColor(wxFileConfig *pConf, const wxString &key,
+                          const wxString &otherwise)
+{
+    wxColour color(pConf->Read(key, otherwise));
+    return color.IsOk() ? color : wxColour(otherwise);
+}
+
+// Has the user chosen this colour for dusk or night? Up to version 1.1.18 the
+// bright default colours for the day were stored for them as well.
+static bool IsChosen(wxFileConfig *pConf, const wxString &key,
+                     const wxString &bright)
+{
+    wxString color;
+    return pConf->Read(key, &color) && color != bright && wxColour(color).IsOk();
 }
 
 bool statusbar_pi::LoadConfig(void)
@@ -773,39 +920,56 @@ bool statusbar_pi::LoadConfig(void)
 
     StatusbarConfig &c = m_config;
 
-    pConf->SetPath( _T("/PlugIns/StatusBar") );
+    pConf->SetPath( "/PlugIns/StatusBar" );
 
-    wxString colorstr = "rgba(50, 0, 103, 1.000)";
-    pConf->Read( _T("Color")+ColorSchemeName(), &colorstr, colorstr );
-    c.color = wxColour(colorstr);
+    const wxString scheme = ColorSchemeName();
+    if(IsDarkScheme(m_ColorScheme)) {
+        // Until the user chooses others, the colours for the day, but darker
+        if(IsChosen(pConf, "ColorBG" + scheme, DefaultBackground))
+            c.bgcolor = ReadColor(pConf, "ColorBG" + scheme, DefaultBackground);
+        else
+            c.bgcolor = DimmedBackground(
+                ReadColor(pConf, "ColorBGDAY", DefaultBackground), m_ColorScheme);
+        if(IsChosen(pConf, "Color" + scheme, DefaultColor))
+            c.color = ReadColor(pConf, "Color" + scheme, DefaultColor);
+        else
+            c.color = DimmedText(ReadColor(pConf, "ColorDAY", DefaultColor),
+                                 c.bgcolor, m_ColorScheme);
+    } else {
+        c.color = ReadColor(pConf, "Color" + scheme, DefaultColor);
+        c.bgcolor = ReadColor(pConf, "ColorBG" + scheme, DefaultBackground);
+    }
+    m_loadedColor = c.color;
+    m_loadedBackground = c.bgcolor;
 
-    wxString colorstrbg = "rgba(56, 228, 28, 1.000)";
-    pConf->Read( _T("ColorBG")+ColorSchemeName(), &colorstrbg, colorstrbg );
-    c.bgcolor = wxColour(colorstrbg);
+    pConf->Read( "XPosition", &c.XPosition, 0 );
+    pConf->Read( "YPosition", &c.YPosition, AUTOMATIC_POSITION );
 
-    pConf->Read( _T("XPosition"), &c.XPosition, 0 );
-    pConf->Read( _T("YPosition"), &c.YPosition, -100 );
-
-    int fontsize, fontweight;
+    int fontsize, fontweight, fontstyle;
     wxString fontfacename;
-    pConf->Read( _T("FontSize"), &fontsize, 18 );
-    pConf->Read( _T("FontWeight"), &fontweight, wxFONTWEIGHT_NORMAL);
-    pConf->Read( _T("FontFaceName"), &fontfacename, wxEmptyString );
+    pConf->Read( "FontSize", &fontsize, DEFAULT_FONT_SIZE );
+    // Up to version 1.1.18 the text had the same number of pixels on all screens
+    bool scaled;
+    pConf->Read( "FontScaled", &scaled, false );
+    m_unscaledFont = !scaled && fontsize != DEFAULT_FONT_SIZE;
+    pConf->Read( "FontWeight", &fontweight, wxFONTWEIGHT_NORMAL);
+    pConf->Read( "FontStyle", &fontstyle, wxFONTSTYLE_NORMAL);
+    pConf->Read( "FontFaceName", &fontfacename, wxEmptyString );
     if(fontsize < MIN_FONT_SIZE)
         fontsize = MIN_FONT_SIZE;
+    if(fontstyle != wxFONTSTYLE_ITALIC && fontstyle != wxFONTSTYLE_SLANT)
+        fontstyle = wxFONTSTYLE_NORMAL;
+#ifdef OWN_TITLE_ROW
+    // Without a name Android can take a font that is too thin to read
+    if(fontfacename.empty())
+        fontfacename = android_dialog::FontFace();
+#endif
 
-    c.font = wxFont(fontsize, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, (wxFontWeight)fontweight, false, fontfacename);
+    c.font = wxFont(fontsize, wxFONTFAMILY_DEFAULT, (wxFontStyle)fontstyle, (wxFontWeight)fontweight, false, fontfacename);
 
-    pConf->Read( _T("DisplayString"), &c.DisplayString, DefaultString );
+    pConf->Read( "DisplayString", &c.DisplayString, DefaultString );
 
     return true;
-}
-
-static wxString ColorFormat(wxColour c)
-{
-    return wxString::Format(wxT("rgba(%d, %d, %d, %s)"),
-                            c.Red(), c.Green(), c.Blue(),
-                            wxString::FromCDouble(c.Alpha() / 255., 3));
 }
 
 bool statusbar_pi::SaveConfig(void)
@@ -817,19 +981,28 @@ bool statusbar_pi::SaveConfig(void)
 
     StatusbarConfig &c = m_config;
 
-    pConf->SetPath( _T("/PlugIns/StatusBar") );
+    pConf->SetPath( "/PlugIns/StatusBar" );
 
-    pConf->Write( _T("Color")+ColorSchemeName(), ColorFormat(c.color) );
-    pConf->Write( _T("ColorBG")+ColorSchemeName(), ColorFormat(c.bgcolor) );
+    // Colours for dusk and night only when the user has changed them, so that
+    // the others go on following those for the day
+    const wxString scheme = ColorSchemeName();
+    if(!IsDarkScheme(m_ColorScheme) || c.color.GetRGBA() != m_loadedColor.GetRGBA())
+        pConf->Write( "Color" + scheme, ColorFormat(c.color) );
+    if(!IsDarkScheme(m_ColorScheme) || c.bgcolor.GetRGBA() != m_loadedBackground.GetRGBA())
+        pConf->Write( "ColorBG" + scheme, ColorFormat(c.bgcolor) );
+    m_loadedColor = c.color;
+    m_loadedBackground = c.bgcolor;
 
-    pConf->Write( _T("XPosition"), c.XPosition );
-    pConf->Write( _T("YPosition"), c.YPosition );
+    pConf->Write( "XPosition", c.XPosition );
+    pConf->Write( "YPosition", c.YPosition );
 
-    pConf->Write( _T("FontSize"), c.font.GetPointSize() );
-    pConf->Write( _T("FontWeight"), (int)c.font.GetWeight() );
-    pConf->Write( _T("FontFaceName"), c.font.GetFaceName() );
+    pConf->Write( "FontSize", c.font.GetPointSize() );
+    pConf->Write( "FontScaled", !m_unscaledFont );
+    pConf->Write( "FontWeight", (int)c.font.GetWeight() );
+    pConf->Write( "FontStyle", (int)c.font.GetStyle() );
+    pConf->Write( "FontFaceName", c.font.GetFaceName() );
 
-    pConf->Write( _T("DisplayString"), c.DisplayString );
+    pConf->Write( "DisplayString", c.DisplayString );
 
 	return true;
 }

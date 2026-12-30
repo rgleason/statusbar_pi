@@ -1,4 +1,4 @@
 src/statusbar_pi.cpp
 src/StatusbarUI.cpp
-src/icons.cpp
-src/OCPNColorPicker.cpp
+src/android_dialog.cpp
+src/touch_controls.cpp

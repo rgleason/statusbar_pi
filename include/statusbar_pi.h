@@ -37,10 +37,12 @@
 
 #include <wx/fileconf.h>
 #include "ocpn_plugin.h"
-#include "qtstylesheet.h"
 #include "defs.h"
 
 #define STATUSBAR_TOOL_POSITION -1          // Request default positioning of toolbar tool
+
+// Position that follows the height of OpenCPN's chart bar
+#define AUTOMATIC_POSITION -100
 
 struct StatusbarConfig
 {
@@ -57,26 +59,28 @@ class statusbar_pi;
 class StatusbarPrefsDialog : public StatusbarPrefsDialogBase
 {
 public:
-StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &_statusbar_pi )
-    : StatusbarPrefsDialogBase( parent ),
-        m_statusbar_pi(_statusbar_pi)
+    StatusbarPrefsDialog( wxWindow *parent, statusbar_pi &_statusbar_pi )
+        : StatusbarPrefsDialogBase( parent ),
+          m_statusbar_pi(_statusbar_pi), m_automaticY(false), m_shownY(0)
         { }
-    void Refresh();
-    virtual void Refresh( wxColourPickerEvent& event ) { Refresh(); }
-    virtual void Refresh( wxScrollEvent& event ) { Refresh(); }
-    virtual void Refresh( wxCommandEvent& event ) { Refresh(); }
-    virtual void Refresh( wxSpinEvent& event ) { Refresh(); }
-
-    void OnFont( wxCommandEvent& event );
-
-    void OnBuiltinString( wxCommandEvent& event );
-    void OnDisplayStringInfo( wxCommandEvent& event );
-    void OnAboutAuthor( wxCommandEvent& event );
 
     void LoadConfig();
     void SaveConfig();
 
+    using StatusbarPrefsDialogBase::SetUp;
+    using StatusbarPrefsDialogBase::SetSchemeColours;
+
+protected:
+    void OnChanged() override;
+    void OnFont() override;
+    void OnBuiltinString( int selection ) override;
+    void OnDisplayStringInfo() override;
+    void OnAboutAuthor() override;
+
+private:
     statusbar_pi &m_statusbar_pi;
+    bool m_automaticY;      // the position follows OpenCPN's chart bar
+    int m_shownY;
 };
 
 //----------------------------------------------------------------------------------------------------------
@@ -104,8 +108,6 @@ public:
     wxString GetCommonName();
     wxString GetShortDescription();
     wxString GetLongDescription();
-	// from shipdriver to read listing panel bitmap png
-	  wxBitmap m_panelBitmap; 
 
     wxString StatusString(PlugIn_ViewPort *vp);
 
@@ -120,10 +122,15 @@ public:
     // redraw every chart canvas
     void RefreshCanvases();
 
+    // Where the status bar is, also when it follows the chart bar
+    int GetYPosition() const;
+
     StatusbarConfig m_config;
 
 private:
-    int GetYPosition();
+    // The text as an image with an alpha channel. Kept until it changes.
+    const wxImage &TextImage(const wxString &text, const wxFont &font,
+                             const wxColour &color);
 
     bool LoadConfig( void );
     bool SaveConfig( void );
@@ -142,6 +149,15 @@ private:
     PlugIn_Position_Fix_Ex lastfix;
 
     PI_ColorScheme m_ColorScheme;
+    wxColour m_loadedColor, m_loadedBackground;
+    bool m_unscaledFont;        // the font size is one of version 1.1.18 or older
+
+    wxBitmap m_panelBitmap;     // icon in OpenCPN's list of plugins
+
+    wxImage m_textImage;
+    wxString m_imageText;
+    wxFont m_imageFont;
+    wxColour m_imageColor;
 };
 
 #endif
