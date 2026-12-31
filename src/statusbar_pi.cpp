@@ -225,6 +225,9 @@ bool statusbar_pi::DeInit(void)
         m_PreferencesDialog = nullptr;
         DeleteNow(preferences);
     }
+#ifdef OWN_TITLE_ROW
+    android_dialog::ReleaseTouch();
+#endif
     return true;
 }
 
